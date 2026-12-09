@@ -1,8 +1,9 @@
 /* 字卡 · 梦角 — Service Worker
  * 只缓存同源静态资源；用户数据在 IndexedDB，不经过这里。
  */
-const VERSION = 'm1-5';
-const CACHE = `mochi-${VERSION}`;
+const VERSION = 'm2-3';
+const CACHE_PREFIX = 'wordcards-';
+const CACHE = `${CACHE_PREFIX}${VERSION}`;
 const SCOPE = self.registration.scope;
 const APP_SHELL = new URL('./index.html', SCOPE).href;
 
@@ -17,8 +18,12 @@ const ASSETS = [
   './src/components/toast.js',
   './src/components/sheet.js',
   './src/data/card-modules.js',
+  './src/data/default-cards.js',
   './src/utils/date.js',
   './src/utils/html.js',
+  './src/store/db.js',
+  './src/store/repos.js',
+  './src/store/seed.js',
   './src/views/home.js',
   './src/views/cards.js',
   './src/views/settings.js',
@@ -46,7 +51,7 @@ self.addEventListener('activate', (event) => {
     caches.keys()
       .then((keys) => Promise.all(
         keys
-          .filter((key) => key.startsWith('mochi-') && key !== CACHE)
+          .filter((key) => (key.startsWith(CACHE_PREFIX) || key.startsWith('mochi-')) && key !== CACHE)
           .map((key) => caches.delete(key))
       ))
       .then(() => self.clients.claim())

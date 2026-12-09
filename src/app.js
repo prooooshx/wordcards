@@ -2,6 +2,7 @@ import { APP } from './config.js';
 import { icon } from './components/icons.js';
 import { showToast } from './components/toast.js';
 import { startRouter, navigate } from './router.js';
+import { ensureSeed } from './store/seed.js';
 
 const TABS = [
   { id: 'home', label: '首页', icon: 'phone' },
@@ -29,7 +30,10 @@ function buildTabbar() {
 
   host.querySelectorAll('.tab').forEach((button) => {
     button.addEventListener('click', () => {
-      if (button.classList.contains('is-active')) {
+      const segments = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
+      const isSubpage = segments.length > 1;
+
+      if (button.classList.contains('is-active') && !isSubpage) {
         window.scrollTo({ top: 0, behavior: 'smooth' });
         return;
       }
@@ -66,9 +70,9 @@ function showInstallHint() {
     || navigator.standalone === true;
 
   if (!isIOS || standalone) return;
-  if (sessionStorage.getItem('mochi.installHint')) return;
+  if (sessionStorage.getItem('wordcards.installHint')) return;
 
-  sessionStorage.setItem('mochi.installHint', '1');
+  sessionStorage.setItem('wordcards.installHint', '1');
   setTimeout(() => {
     showToast('分享 → 添加到主屏幕，即可全屏使用', 4200);
   }, 2600);
@@ -86,6 +90,10 @@ function boot() {
   registerServiceWorker();
   showInstallHint();
   watchNetwork();
+
+  ensureSeed().catch((error) => {
+    console.warn('系统字卡初始化失败', error);
+  });
 }
 
 boot();

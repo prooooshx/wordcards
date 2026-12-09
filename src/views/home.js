@@ -1,4 +1,4 @@
-import { APP, HOME_PLACEHOLDER } from '../config.js';
+import { HOME_PLACEHOLDER } from '../config.js';
 import { icon } from '../components/icons.js';
 import { showToast } from '../components/toast.js';
 import { daysTogether, formatDotDate } from '../utils/date.js';
@@ -32,24 +32,20 @@ export function renderHome() {
   const days = daysTogether(togetherSince);
 
   el.innerHTML = `
-    <header class="topbar">
-      <span class="app-name">${escapeHtml(APP.name)}</span>
-    </header>
-
     <section class="couple-card" aria-label="联系人">
       <div class="couple-row">
         <div class="person">
           <button class="avatar" type="button" data-action="contact" aria-label="切换联系人">
             ${icon('user', { size: 36 })}
           </button>
-          <span class="name-pill">${escapeHtml(contactName)}</span>
+          <span class="name-slot">${contactName ? `<span class="name-pill">${escapeHtml(contactName)}</span>` : ''}</span>
         </div>
         <span class="heart-sep" aria-hidden="true">${icon('heart', { size: 26, strokeWidth: 1.5 })}</span>
         <div class="person">
           <button class="avatar" type="button" data-action="profile" aria-label="个人资料">
             ${icon('user', { size: 36 })}
           </button>
-          <span class="name-pill">${escapeHtml(userName)}</span>
+          <span class="name-slot">${userName ? `<span class="name-pill">${escapeHtml(userName)}</span>` : ''}</span>
         </div>
       </div>
 

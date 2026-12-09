@@ -1,7 +1,6 @@
 export const APP = {
-  name: 'Mochi',
   title: '字卡 · 梦角',
-  version: '0.1.0'
+  version: '0.2.0'
 };
 
 /**
@@ -29,7 +28,7 @@ export const FEATURES = {
  * M3 接入 IndexedDB 后，这些值会由联系人/字卡/打卡数据替换。
  */
 export const HOME_PLACEHOLDER = {
-  contactName: 'Edm',
+  contactName: '',
   userName: '我',
   togetherSince: '2018-03-05',
   togetherLabel: '和老公在一起',

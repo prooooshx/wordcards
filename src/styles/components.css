@@ -26,22 +26,6 @@
   }
 }
 
-/* ---------- Top bar ---------- */
-.topbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  height: 40px;
-  margin-bottom: 6px;
-}
-
-.app-name {
-  font-size: 17px;
-  font-weight: 600;
-  letter-spacing: 0.2px;
-  color: var(--text-2);
-}
-
 /* ---------- Couple card ---------- */
 .couple-card {
   position: relative;
@@ -111,6 +95,13 @@
 .avatar svg {
   width: 36px;
   height: 36px;
+}
+
+.name-slot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 27px;
 }
 
 .name-pill {
@@ -552,10 +543,16 @@
   font-weight: 600;
 }
 
+.sheet-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+}
+
 .sheet-action {
+  flex: 1;
   width: 100%;
   height: 48px;
-  margin-top: 20px;
   border-radius: 16px;
   background: var(--white);
   color: var(--black);
@@ -567,6 +564,115 @@
 .sheet-action:active {
   transform: scale(0.98);
   opacity: 0.9;
+}
+
+.sheet-action:disabled {
+  opacity: 0.55;
+}
+
+.sheet-action.is-danger {
+  background: #ff6b81;
+  color: #24070c;
+}
+
+.sheet-cancel {
+  flex: 0 0 96px;
+  height: 48px;
+  border-radius: 16px;
+  background: var(--surface-3);
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 500;
+  transition: transform 0.16s var(--ease), opacity 0.16s;
+}
+
+.sheet-cancel:active {
+  transform: scale(0.98);
+  opacity: 0.9;
+}
+
+/* ---------- Sheet forms ---------- */
+.sheet-form {
+  display: grid;
+  gap: 14px;
+}
+
+.field {
+  display: grid;
+  gap: 7px;
+}
+
+.field-label {
+  color: var(--text-2);
+  font-size: 12.5px;
+}
+
+.field-textarea,
+.field-input {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 16px;
+  outline: none;
+  -webkit-user-select: text;
+  user-select: text;
+  transition: border-color 0.16s, box-shadow 0.16s;
+}
+
+.field-textarea {
+  min-height: 112px;
+  padding: 12px 14px;
+  line-height: 1.6;
+  resize: none;
+}
+
+.field-input {
+  height: 46px;
+  padding: 0 14px;
+}
+
+.field-textarea:focus,
+.field-input:focus {
+  border-color: var(--line-strong);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.05);
+}
+
+.field-textarea::placeholder,
+.field-input::placeholder {
+  color: var(--text-3);
+}
+
+.field-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.field-hint {
+  color: var(--text-3);
+  font-size: 11.5px;
+}
+
+.form-error {
+  color: var(--pink);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.confirm-text {
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.6;
+  word-break: break-word;
+  white-space: pre-wrap;
 }
 
 /* ---------- Page heading ---------- */
