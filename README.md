@@ -1,0 +1,67 @@
+# 字卡 · 梦角
+
+一个只保存在手机里的梦角陪伴站。纯静态 PWA，无构建工具，部署到 GitHub Pages。
+
+## 当前状态
+
+**M1 已完成**：可安装的全屏深色外壳，包含首页、字卡库、设置三个页签；已通过离线加载、Service Worker、PWA 安装性检查。
+
+后续里程碑见 `docs/开发文档.md`。
+
+## 本地预览
+
+需要 Python 3：
+
+```bash
+python -m http.server 8000
+```
+
+然后打开 <http://localhost:8000>。Service Worker 在 `localhost` 下可用。
+
+## 部署到 GitHub Pages
+
+1. 把整个目录推送到 GitHub 仓库。
+2. 仓库 `Settings → Pages → Deploy from a branch`，选择 `main` 和 `/(root)`。
+3. 等待发布后，用 iPhone Safari 打开 `https://<用户名>.github.io/<仓库名>/`。
+4. 点 Safari 的「分享」→「添加到主屏幕」。
+
+注意：
+
+- 所有资源使用相对路径，兼容 `用户名.github.io/仓库名/` 子路径。
+- `.nojekyll` 已包含，避免 GitHub Pages 的 Jekyll 处理。
+- 正式使用前尽早确定最终网址；换网址相当于新站点，本地数据不会跟过去。
+
+## 数据说明
+
+聊天、图片、字卡、联系人都写入 iPhone 的浏览器本地数据库（IndexedDB），**不会上传到 GitHub 或任何服务器**。
+
+代价是：删除网站数据、系统清理、换手机都会丢失。当前版本尚未提供导出备份（M5 接入），请先不要清理 Safari 网站数据。
+
+## 目录
+
+| 目录 | 说明 |
+|---|---|
+| `index.html`、`manifest.webmanifest`、`sw.js` | PWA 入口、清单、Service Worker |
+| `src/` | 页面、组件、样式、数据与工具 |
+| `assets/` | PWA 图标与内置素材 |
+| `docs/` | 需求文档、设计图、开发文档 |
+| `tools/` | 开发辅助脚本（图标生成、截图、PWA 检查） |
+
+## 开发辅助
+
+```bash
+# 重新生成 PWA 图标
+python tools/make_icons.py
+
+# 语法检查
+for f in $(find src -name '*.js') sw.js; do node --check "$f"; done
+```
+
+截图与离线检查脚本需要先启动带调试端口的 Chrome：
+
+```bash
+chrome --headless=new --remote-debugging-port=9222 --user-data-dir=.preview/chrome-profile about:blank
+node tools/screenshot.mjs "http://127.0.0.1:8000/" ".preview/home.png" 393 852
+node tools/offline-test.mjs ".preview/offline.png"
+node tools/pwa-check.mjs
+```

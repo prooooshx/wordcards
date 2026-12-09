@@ -1,0 +1,37 @@
+:root {
+  color-scheme: dark;
+
+  --bg: #09090a;
+  --bg-soft: #0e0e10;
+  --surface: #141416;
+  --surface-2: #1a1a1d;
+  --surface-3: #232327;
+
+  --line: rgba(255, 255, 255, 0.08);
+  --line-strong: rgba(255, 255, 255, 0.14);
+
+  --text: #f4f4f6;
+  --text-2: #a0a0a6;
+  --text-3: #6b6b70;
+
+  --pink: #ff8fa3;
+  --pink-soft: rgba(255, 143, 163, 0.14);
+  --white: #f2f2f4;
+  --black: #0a0a0b;
+
+  --radius-xl: 28px;
+  --radius-lg: 22px;
+  --radius-md: 16px;
+  --radius-sm: 12px;
+
+  --page-x: 16px;
+  --tabbar-space: 132px;
+
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC",
+    "Helvetica Neue", Arial, sans-serif;
+
+  --shadow-card: 0 18px 48px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  --shadow-float: 0 16px 40px rgba(0, 0, 0, 0.45);
+}

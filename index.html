@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#09090a">
+  <meta name="color-scheme" content="dark">
+  <meta name="format-detection" content="telephone=no">
+
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="字卡">
+
+  <title>字卡 · 梦角</title>
+
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./assets/icons/apple-touch-icon.png">
+  <link rel="icon" href="./assets/icons/icon.svg" type="image/svg+xml">
+
+  <link rel="stylesheet" href="./src/styles/tokens.css">
+  <link rel="stylesheet" href="./src/styles/base.css">
+  <link rel="stylesheet" href="./src/styles/components.css">
+  <link rel="stylesheet" href="./src/styles/views.css">
+</head>
+<body>
+  <div class="app" id="app">
+    <main class="view" id="view" aria-live="polite"></main>
+    <div class="tabbar-host" id="tabbar"></div>
+  </div>
+
+  <div class="toast-host" id="toast-host" aria-live="assertive" aria-atomic="true"></div>
+  <div class="sheet-host" id="sheet-host"></div>
+
+  <noscript>
+    <div class="noscript">请开启 JavaScript 后使用本站。</div>
+  </noscript>
+
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>

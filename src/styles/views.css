@@ -1,0 +1,84 @@
+/* ---------- Home ---------- */
+.home-page .topbar {
+  margin-top: 2px;
+}
+
+.home-page .couple-card {
+  margin-top: 2px;
+}
+
+/* ---------- Cards ---------- */
+.cards-page .page-head,
+.settings-page .page-head {
+  margin-top: 12px;
+}
+
+.cards-page .module-list {
+  margin-bottom: 4px;
+}
+
+/* ---------- Settings ---------- */
+.settings-page .settings-foot {
+  margin-top: 4px;
+}
+
+/* ---------- Small phones ---------- */
+@media (max-width: 370px) {
+  :root {
+    --page-x: 14px;
+  }
+
+  .avatar {
+    width: 78px;
+    height: 78px;
+  }
+
+  .avatar svg {
+    width: 32px;
+    height: 32px;
+  }
+
+  .heart-sep {
+    margin-top: 27px;
+  }
+
+  .days-main strong {
+    font-size: 37px;
+  }
+
+  .days-sub {
+    font-size: 11.5px;
+  }
+
+  .mini-card {
+    min-height: 96px;
+    padding: 14px;
+  }
+
+  .mini-text {
+    font-size: 14px;
+    letter-spacing: -0.3px;
+  }
+
+  .checkin-copy {
+    font-size: 12px;
+  }
+
+  .checkin-btn {
+    padding: 8px 11px;
+    font-size: 12px;
+  }
+
+  .feature-icon {
+    width: 56px;
+    height: 56px;
+  }
+
+  .feature-grid {
+    gap: 16px 6px;
+  }
+
+  .page-head h1 {
+    font-size: 31px;
+  }
+}

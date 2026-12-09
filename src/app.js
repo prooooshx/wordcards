@@ -1,0 +1,91 @@
+import { APP } from './config.js';
+import { icon } from './components/icons.js';
+import { showToast } from './components/toast.js';
+import { startRouter, navigate } from './router.js';
+
+const TABS = [
+  { id: 'home', label: '首页', icon: 'phone' },
+  { id: 'cards', label: '字卡库', icon: 'cards' },
+  { id: 'settings', label: '设置', icon: 'sun' }
+];
+
+function buildTabbar() {
+  const host = document.getElementById('tabbar');
+  if (!host) return;
+
+  host.innerHTML = `
+    <div class="page-dots" aria-hidden="true">
+      ${TABS.map((tab) => `<span class="dot" data-dot="${tab.id}"></span>`).join('')}
+    </div>
+    <nav class="tabbar" role="tablist" aria-label="主导航">
+      ${TABS.map((tab) => `
+        <button class="tab" type="button" role="tab" data-tab="${tab.id}"
+          aria-label="${tab.label}" aria-selected="false">
+          ${icon(tab.icon, { size: 24 })}
+        </button>
+      `).join('')}
+    </nav>
+  `;
+
+  host.querySelectorAll('.tab').forEach((button) => {
+    button.addEventListener('click', () => {
+      if (button.classList.contains('is-active')) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+      navigate(button.dataset.tab);
+    });
+  });
+}
+
+function setActiveTab(tab) {
+  document.querySelectorAll('.tab').forEach((button) => {
+    const active = button.dataset.tab === tab;
+    button.classList.toggle('is-active', active);
+    button.setAttribute('aria-selected', String(active));
+  });
+
+  document.querySelectorAll('.dot').forEach((dot) => {
+    dot.classList.toggle('is-active', dot.dataset.dot === tab);
+  });
+}
+
+function registerServiceWorker() {
+  if (!('serviceWorker' in navigator)) return;
+
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch((error) => {
+      console.warn('Service Worker 注册失败', error);
+    });
+  });
+}
+
+function showInstallHint() {
+  const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent);
+  const standalone = window.matchMedia('(display-mode: standalone)').matches
+    || navigator.standalone === true;
+
+  if (!isIOS || standalone) return;
+  if (sessionStorage.getItem('mochi.installHint')) return;
+
+  sessionStorage.setItem('mochi.installHint', '1');
+  setTimeout(() => {
+    showToast('分享 → 添加到主屏幕，即可全屏使用', 4200);
+  }, 2600);
+}
+
+function watchNetwork() {
+  window.addEventListener('offline', () => showToast('已离线 · 数据仍在本地'));
+  window.addEventListener('online', () => showToast('网络已恢复'));
+}
+
+function boot() {
+  document.title = APP.title;
+  buildTabbar();
+  startRouter({ onTabChange: setActiveTab });
+  registerServiceWorker();
+  showInstallHint();
+  watchNetwork();
+}
+
+boot();
