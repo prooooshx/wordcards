@@ -1,15 +1,20 @@
-import { APP, HOME_PLACEHOLDER } from '../config.js';
+import { APP } from '../config.js';
 import { icon } from '../components/icons.js';
 import { showSheet } from '../components/sheet.js';
 import { showToast } from '../components/toast.js';
 import { escapeHtml } from '../utils/html.js';
+import { getActiveContact, getProfile } from '../store/contacts.js';
+import { renderContactForm, renderContactList, renderProfile } from './contacts.js';
 
-function row({ iconName, label, value = '', action, toggle = false }) {
+function row({ iconName, label, value = '', action, toggle = false, dataKey = '' }) {
+  const showValue = Boolean(value) || Boolean(dataKey);
   return `
     <button class="settings-row" type="button" data-action="${action}">
       <span class="row-icon" aria-hidden="true">${icon(iconName, { size: 21 })}</span>
       <span class="row-label">${label}</span>
-      ${value ? `<span class="row-value">${escapeHtml(value)}</span>` : ''}
+      ${showValue
+        ? `<span class="row-value"${dataKey ? ` data-value="${dataKey}"` : ''}>${escapeHtml(value || '…')}</span>`
+        : ''}
       ${toggle
         ? '<span class="switch is-on" aria-hidden="true"></span>'
         : `<span class="row-chev" aria-hidden="true">${icon('chevronRight', { size: 17 })}</span>`}
@@ -32,7 +37,17 @@ const PRIVACY_BODY = `
   <p>代价是：删除网站数据、系统清理或更换手机都可能丢失。请定期在「导出 / 导入数据」里备份到文件 App 或 iCloud。</p>
 `;
 
-export function renderSettings() {
+export function renderSettings({ segments = [] } = {}) {
+  const sub = segments[1] || null;
+
+  if (sub === 'contacts') return renderContactList();
+  if (sub === 'contact') return renderContactForm({ id: segments[2] });
+  if (sub === 'profile') return renderProfile();
+
+  return renderSettingsMain();
+}
+
+function renderSettingsMain() {
   const el = document.createElement('section');
   el.className = 'view-page settings-page';
 
@@ -42,7 +57,8 @@ export function renderSettings() {
     </header>
 
     <section class="settings-group">
-      ${row({ iconName: 'user', label: '联系人 / 桌面', value: HOME_PLACEHOLDER.contactName, action: 'contacts' })}
+      ${row({ iconName: 'user', label: '联系人 / 桌面', value: '', dataKey: 'contact', action: 'contacts' })}
+      ${row({ iconName: 'smile', label: '个人资料', value: '', dataKey: 'profile', action: 'profile' })}
       ${row({ iconName: 'chat', label: '回复设置', action: 'reply' })}
       ${row({ iconName: 'volume', label: '音效设置', action: 'sound' })}
     </section>
@@ -70,6 +86,12 @@ export function renderSettings() {
     if (!target) return;
 
     switch (target.dataset.action) {
+      case 'contacts':
+        location.hash = '#/settings/contacts';
+        break;
+      case 'profile':
+        location.hash = '#/settings/profile';
+        break;
       case 'install':
         showSheet({ title: '添加到主屏幕', body: INSTALL_BODY });
         break;
@@ -81,20 +103,37 @@ export function renderSettings() {
           title: '关于',
           body: `
             <p>${escapeHtml(APP.title)} v${escapeHtml(APP.version)}</p>
-            <p>当前为基础版本：深色界面、三页签、离线打开和添加到主屏幕已经可用。联系人、字卡库与聊天会在后续阶段接入。</p>
+            <p>当前已接入联系人、首页真实数据和字卡库。聊天、信箱、朋友圈与备份会在后续版本继续加入。</p>
           `
         });
         break;
       case 'theme':
         showToast('当前固定深色主题');
         break;
-      case 'contacts':
-        showToast('联系人管理正在接入中');
-        break;
       default:
         showToast('该设置将在后续版本开放');
     }
   });
+
+  (async () => {
+    try {
+      const [contact, profile] = await Promise.all([getActiveContact(), getProfile()]);
+      if (!el.isConnected) return;
+
+      const contactEl = el.querySelector('[data-value="contact"]');
+      if (contactEl) contactEl.textContent = contact?.name || '未设置';
+
+      const profileEl = el.querySelector('[data-value="profile"]');
+      if (profileEl) profileEl.textContent = profile.name || '我';
+    } catch (error) {
+      console.warn('设置资料加载失败', error);
+      if (!el.isConnected) return;
+      const contactEl = el.querySelector('[data-value="contact"]');
+      if (contactEl) contactEl.textContent = '—';
+      const profileEl = el.querySelector('[data-value="profile"]');
+      if (profileEl) profileEl.textContent = '—';
+    }
+  })();
 
   return el;
 }

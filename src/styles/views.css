@@ -3,6 +3,277 @@
   margin-top: 4px;
 }
 
+.home-skeleton {
+  align-items: center;
+  gap: 14px;
+  padding: 28px 20px;
+}
+
+.skeleton-avatar {
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.05),
+    rgba(255, 255, 255, 0.1),
+    rgba(255, 255, 255, 0.05)
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.4s infinite;
+}
+
+.couple-switch {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 2;
+  padding: 4px 9px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-3);
+  font-size: 11px;
+}
+
+.onboarding-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 30px 22px;
+  text-align: center;
+}
+
+.onboarding-heart {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  margin-bottom: 4px;
+  border-radius: 50%;
+  background: var(--surface-3);
+  color: var(--pink);
+}
+
+.onboarding-card h2 {
+  color: var(--text);
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.onboarding-card p {
+  max-width: 260px;
+  color: var(--text-3);
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+
+.onboarding-btn {
+  margin-top: 8px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: var(--white);
+  color: var(--black);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* ---------- Contact switcher sheet ---------- */
+.switcher-list {
+  display: grid;
+  gap: 4px;
+}
+
+.switcher-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 6px;
+  border-radius: 12px;
+  text-align: left;
+}
+
+.switcher-row:active {
+  background: var(--surface-2);
+}
+
+.switcher-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text);
+  font-size: 14.5px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.switcher-check {
+  color: var(--pink);
+}
+
+.switcher-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.switcher-link {
+  flex: 1;
+  height: 42px;
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 13px;
+}
+
+/* ---------- Contact list ---------- */
+.contact-list {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.contact-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  text-align: left;
+  transition: background 0.16s;
+}
+
+.contact-row:active {
+  background: var(--surface-2);
+}
+
+.contact-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 1;
+  min-width: 0;
+}
+
+.contact-name {
+  overflow: hidden;
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 500;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.contact-sub {
+  overflow: hidden;
+  color: var(--text-3);
+  font-size: 11.5px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.active-pill {
+  flex: none;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--pink-soft);
+  color: var(--pink);
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+/* ---------- Contact / profile form ---------- */
+.avatar-picker-row {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.avatar-picker {
+  position: relative;
+  display: block;
+  border-radius: 50%;
+}
+
+.avatar-picker:active {
+  transform: scale(0.97);
+}
+
+.avatar-edit-badge {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 2px solid var(--bg);
+  border-radius: 50%;
+  background: var(--white);
+  color: var(--black);
+}
+
+.avatar-hint {
+  color: var(--text-3);
+  font-size: 11.5px;
+}
+
+.form-card {
+  display: grid;
+  gap: 14px;
+  margin-bottom: 14px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--surface);
+}
+
+.primary-btn {
+  width: 100%;
+  height: 50px;
+  margin-top: 4px;
+  border-radius: 16px;
+  background: var(--white);
+  color: var(--black);
+  font-size: 15px;
+  font-weight: 600;
+  transition: transform 0.16s var(--ease), opacity 0.16s;
+}
+
+.primary-btn:active {
+  transform: scale(0.98);
+  opacity: 0.9;
+}
+
+.primary-btn:disabled {
+  opacity: 0.55;
+}
+
+.danger-btn {
+  width: 100%;
+  height: 46px;
+  margin-top: 10px;
+  border: 1px solid rgba(255, 143, 163, 0.2);
+  border-radius: 16px;
+  background: transparent;
+  color: var(--pink);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.danger-btn:active {
+  background: var(--pink-soft);
+}
+
 /* ---------- Cards ---------- */
 .cards-page .page-head,
 .settings-page .page-head {

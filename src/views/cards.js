@@ -21,12 +21,13 @@ const FILTERS = [
   { id: 'disabled', label: '已停用' }
 ];
 
-export function renderCards({ param } = {}) {
+export function renderCards({ segments = [] } = {}) {
   const el = document.createElement('section');
   el.className = 'view-page cards-page';
+  const moduleId = segments[1] || null;
 
-  if (param) {
-    const module = CARD_MODULES.find((item) => item.id === param);
+  if (moduleId) {
+    const module = CARD_MODULES.find((item) => item.id === moduleId);
     if (!module) {
       renderNotFound(el);
     } else {

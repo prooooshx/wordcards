@@ -14,14 +14,23 @@ let onTabChange = null;
 
 function parseHash() {
   const raw = location.hash.replace(/^#\/?/, '').split('?')[0];
-  const parts = raw.split('/').filter(Boolean);
-  const tab = TABS.has(parts[0]) ? parts[0] : 'home';
-  const param = parts[1] ? decodeURIComponent(parts[1]) : null;
-  return { tab, param };
+  const segments = raw
+    .split('/')
+    .filter(Boolean)
+    .map((part) => {
+      try {
+        return decodeURIComponent(part);
+      } catch {
+        return part;
+      }
+    });
+
+  const tab = TABS.has(segments[0]) ? segments[0] : 'home';
+  return { tab, segments };
 }
 
 function routeKey(route) {
-  return route.param ? `${route.tab}/${route.param}` : route.tab;
+  return route.segments.join('/') || 'home';
 }
 
 function render(route) {
@@ -32,7 +41,7 @@ function render(route) {
   const host = document.getElementById('view');
   if (!host) return;
 
-  host.replaceChildren(VIEWS[route.tab]({ param: route.param }));
+  host.replaceChildren(VIEWS[route.tab]({ segments: route.segments }));
   host.classList.remove('view-enter');
   void host.offsetWidth;
   host.classList.add('view-enter');
@@ -51,9 +60,10 @@ export function startRouter({ onTabChange: handler } = {}) {
   render(parseHash());
 }
 
-export function navigate(tab, param = null) {
+export function navigate(tab, path = []) {
   if (!TABS.has(tab)) return;
-  const hash = param ? `#/${tab}/${encodeURIComponent(param)}` : `#/${tab}`;
+  const parts = Array.isArray(path) ? path : [path];
+  const hash = `#/${[tab, ...parts].map((part) => encodeURIComponent(part)).join('/')}`;
   if (location.hash === hash) return;
   location.hash = hash;
 }
