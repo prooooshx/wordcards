@@ -2,6 +2,7 @@ import {
   STORES,
   openDB,
   readAll,
+  readOne,
   writeOne,
   writeMany,
   transactionDone,
@@ -190,6 +191,35 @@ export async function deleteMessagesForContact(contactId) {
   await Promise.all([...mediaIds].map((id) => deleteMedia(id).catch(() => {})));
 
   return messages.length;
+}
+
+/** 清空全部聊天记录，并删除聊天图片。 */
+export async function deleteAllMessages() {
+  const messages = await readAll(STORES.MESSAGES);
+  if (!messages.length) return { messages: 0, media: 0, freed: 0 };
+
+  const db = await openDB();
+  const tx = db.transaction(STORES.MESSAGES, 'readwrite');
+  tx.objectStore(STORES.MESSAGES).clear();
+  await transactionDone(tx);
+
+  const mediaIds = [...new Set(messages.map((message) => message.mediaId).filter(Boolean))];
+  let media = 0;
+  let freed = 0;
+
+  for (const id of mediaIds) {
+    try {
+      const record = await readOne(STORES.MEDIA, id);
+      if (!record) continue;
+      freed += record.bytes || record.blob?.size || 0;
+      await deleteMedia(id);
+      media += 1;
+    } catch {
+      // 单张图片删除失败不影响清空文字记录。
+    }
+  }
+
+  return { messages: messages.length, media, freed };
 }
 
 export { MAX_TEXT_LENGTH };

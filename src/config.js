@@ -1,6 +1,6 @@
 export const APP = {
   title: '字卡 · 梦角',
-  version: '0.4.0'
+  version: '0.5.0'
 };
 
 /**

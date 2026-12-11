@@ -1,7 +1,7 @@
 /* 字卡 · 梦角 — Service Worker
  * 只缓存同源静态资源；用户数据在 IndexedDB，不经过这里。
  */
-const VERSION = 'm4-1';
+const VERSION = 'm5-1';
 const CACHE_PREFIX = 'wordcards-';
 const CACHE = `${CACHE_PREFIX}${VERSION}`;
 const SCOPE = self.registration.scope;
@@ -24,14 +24,19 @@ const ASSETS = [
   './src/data/emoji.js',
   './src/data/stickers.js',
   './src/utils/date.js',
+  './src/utils/format.js',
   './src/utils/html.js',
   './src/store/db.js',
+  './src/store/backup.js',
+  './src/store/backup-logic.js',
   './src/store/contacts.js',
   './src/store/checkins.js',
   './src/store/media.js',
   './src/store/messages.js',
+  './src/store/preferences.js',
   './src/store/repos.js',
   './src/store/seed.js',
+  './src/store/storage.js',
   './src/services/reply-engine.js',
   './src/services/reply-logic.js',
   './src/services/sound.js',
@@ -40,6 +45,7 @@ const ASSETS = [
   './src/views/settings.js',
   './src/views/contacts.js',
   './src/views/chat.js',
+  './src/views/data.js',
   './src/styles/tokens.css',
   './src/styles/base.css',
   './src/styles/components.css',

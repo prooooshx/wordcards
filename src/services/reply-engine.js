@@ -291,6 +291,22 @@ async function deliver(contactId, {
   }
 }
 
+/** 清空聊天后取消所有待发送回复。 */
+export async function cancelAllReplies() {
+  let contacts = [];
+  try {
+    contacts = await getContacts();
+  } catch {
+    contacts = [];
+  }
+
+  for (const contact of contacts) {
+    clearTimer(contact.id);
+    bumpToken(contact.id);
+    if (contact.nextReplyAt) await clearSchedule(contact.id);
+  }
+}
+
 /** 用户发出任意消息后调用：安排下一次回复。 */
 export async function notifyUserMessage(contactId) {
   try {

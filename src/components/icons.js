@@ -77,6 +77,8 @@ const ICONS = {
     '<path d="M4 4h10l6 6v10H4z"/><path d="M14 4v6h6"/><path d="M9 14h.01M15 14h.01"/><path d="M9.5 16.5c1.5 1.3 3.5 1.3 5 0"/>',
   arrowDown:
     '<path d="M12 4v15"/><path d="m6 13 6 6 6-6"/>',
+  clock:
+    '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
   circle:
     '<circle cx="12" cy="12" r="9"/>'
 };

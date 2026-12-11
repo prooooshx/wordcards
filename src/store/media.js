@@ -169,8 +169,29 @@ export async function getThumbURL(id) {
   if (thumbCache.has(id)) return thumbCache.get(id);
 
   const record = await readOne(STORES.MEDIA, id);
-  const blob = record?.thumbBlob || record?.blob;
+  if (!record) return null;
+
+  let blob = record.thumbBlob || record.blob;
   if (!blob) return null;
+
+  // 清理缩略图后按需从原图重新生成，避免聊天列表直接解码大图。
+  if (!record.thumbBlob && record.kind === 'chat' && !record.originalCleared && record.blob) {
+    try {
+      const image = await loadImage(record.blob);
+      const thumb = await renderScaled(image, THUMB_MAX_SIDE, 0.7);
+      const updated = {
+        ...record,
+        thumbBlob: thumb.blob,
+        thumbWidth: thumb.width,
+        thumbHeight: thumb.height,
+        bytes: (record.bytes || record.blob.size) + thumb.blob.size
+      };
+      await writeOne(STORES.MEDIA, updated);
+      blob = thumb.blob;
+    } catch {
+      // 生成失败时退回原图。
+    }
+  }
 
   const url = URL.createObjectURL(blob);
   thumbCache.set(id, url);

@@ -1,4 +1,4 @@
-import { getMeta } from '../store/repos.js';
+import { getSoundSettings as readSoundSettings } from '../store/preferences.js';
 
 let context = null;
 let settingsCache = null;
@@ -6,11 +6,7 @@ let settingsCache = null;
 async function getSoundSettings() {
   if (settingsCache) return settingsCache;
   try {
-    const value = await getMeta('sound');
-    settingsCache = {
-      enabled: value?.enabled !== false,
-      volume: Number.isFinite(value?.volume) ? value.volume : 0.7
-    };
+    settingsCache = await readSoundSettings();
   } catch {
     settingsCache = { enabled: true, volume: 0.7 };
   }
@@ -58,7 +54,7 @@ async function play(notes) {
   if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
 
   const settings = await getSoundSettings();
-  if (!settings.enabled) return;
+  if (!settings.enabled || settings.volume <= 0) return;
 
   const ctx = ensureContext();
   if (!ctx) return;

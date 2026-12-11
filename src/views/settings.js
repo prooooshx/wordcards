@@ -3,8 +3,16 @@ import { icon } from '../components/icons.js';
 import { showSheet } from '../components/sheet.js';
 import { showToast } from '../components/toast.js';
 import { escapeHtml } from '../utils/html.js';
+import { formatClock, formatRelativeTime, dayKey } from '../utils/date.js';
 import { getActiveContact, getProfile } from '../store/contacts.js';
+import {
+  getLastExportAt,
+  getSoundSettings,
+  saveSoundSettings
+} from '../store/preferences.js';
+import { clearSoundCache, playReceive } from '../services/sound.js';
 import { renderContactForm, renderContactList, renderProfile } from './contacts.js';
+import { renderDataPage } from './data.js';
 
 function row({ iconName, label, value = '', action, toggle = false, dataKey = '' }) {
   const showValue = Boolean(value) || Boolean(dataKey);
@@ -43,6 +51,7 @@ export function renderSettings({ segments = [] } = {}) {
   if (sub === 'contacts') return renderContactList();
   if (sub === 'contact') return renderContactForm({ id: segments[2] });
   if (sub === 'profile') return renderProfile();
+  if (sub === 'data') return renderDataPage();
 
   return renderSettingsMain();
 }
@@ -60,7 +69,7 @@ function renderSettingsMain() {
       ${row({ iconName: 'user', label: '联系人 / 桌面', value: '', dataKey: 'contact', action: 'contacts' })}
       ${row({ iconName: 'smile', label: '个人资料', value: '', dataKey: 'profile', action: 'profile' })}
       ${row({ iconName: 'chat', label: '回复设置', action: 'reply' })}
-      ${row({ iconName: 'volume', label: '音效设置', action: 'sound' })}
+      ${row({ iconName: 'volume', label: '音效设置', value: '', dataKey: 'sound', action: 'sound' })}
     </section>
 
     <section class="settings-group">
@@ -68,7 +77,7 @@ function renderSettingsMain() {
     </section>
 
     <section class="settings-group">
-      ${row({ iconName: 'download', label: '导出 / 导入数据', action: 'backup' })}
+      ${row({ iconName: 'download', label: '导出 / 导入数据', value: '', dataKey: 'backup', action: 'backup' })}
       ${row({ iconName: 'database', label: '管理数据', action: 'storage' })}
     </section>
 
@@ -103,6 +112,13 @@ function renderSettingsMain() {
         showToast('在联系人资料里调整回复');
         break;
       }
+      case 'sound':
+        openSoundSheet();
+        break;
+      case 'backup':
+      case 'storage':
+        location.hash = '#/settings/data';
+        break;
       case 'install':
         showSheet({ title: '添加到主屏幕', body: INSTALL_BODY });
         break;
@@ -114,7 +130,7 @@ function renderSettingsMain() {
           title: '关于',
           body: `
             <p>${escapeHtml(APP.title)} v${escapeHtml(APP.version)}</p>
-            <p>当前已接入联系人、首页、字卡库和聊天回复。信箱、朋友圈、备份与音效设置会在后续版本继续加入。</p>
+            <p>当前已接入联系人、首页、字卡库、聊天回复、数据备份与清理。信箱、朋友圈等模块会在后续版本继续加入。</p>
           `
         });
         break;
@@ -128,7 +144,12 @@ function renderSettingsMain() {
 
   (async () => {
     try {
-      const [contact, profile] = await Promise.all([getActiveContact(), getProfile()]);
+      const [contact, profile, sound, lastExport] = await Promise.all([
+        getActiveContact(),
+        getProfile(),
+        getSoundSettings(),
+        getLastExportAt()
+      ]);
       if (!el.isConnected) return;
 
       const contactEl = el.querySelector('[data-value="contact"]');
@@ -136,15 +157,100 @@ function renderSettingsMain() {
 
       const profileEl = el.querySelector('[data-value="profile"]');
       if (profileEl) profileEl.textContent = profile.name || '我';
+
+      const soundEl = el.querySelector('[data-value="sound"]');
+      if (soundEl) {
+        soundEl.textContent = sound.enabled
+          ? `开 · ${Math.round(sound.volume * 100)}%`
+          : '关';
+      }
+
+      const backupEl = el.querySelector('[data-value="backup"]');
+      if (backupEl) backupEl.textContent = backupLabel(lastExport);
     } catch (error) {
       console.warn('设置资料加载失败', error);
       if (!el.isConnected) return;
-      const contactEl = el.querySelector('[data-value="contact"]');
-      if (contactEl) contactEl.textContent = '—';
-      const profileEl = el.querySelector('[data-value="profile"]');
-      if (profileEl) profileEl.textContent = '—';
+      for (const key of ['contact', 'profile', 'sound', 'backup']) {
+        const node = el.querySelector(`[data-value="${key}"]`);
+        if (node) node.textContent = '—';
+      }
     }
   })();
 
   return el;
+}
+
+function backupLabel(timestamp) {
+  if (!timestamp) return '未备份';
+  if (dayKey(timestamp) === dayKey()) return `今天 ${formatClock(timestamp)}`;
+  return formatRelativeTime(timestamp);
+}
+
+async function openSoundSheet() {
+  let settings;
+  try {
+    settings = await getSoundSettings();
+  } catch {
+    settings = { enabled: true, volume: 0.7 };
+  }
+
+  const initial = Math.round(settings.volume * 100);
+  const sheet = showSheet({
+    title: '音效设置',
+    body: `
+      <div class="sheet-form sound-form">
+        <div class="form-card-head">
+          <div class="form-card-copy">
+            <span class="form-card-title">消息提示音</span>
+            <p class="form-card-desc">发送和收到消息时播放轻提示音</p>
+          </div>
+          <button class="switch ${settings.enabled ? 'is-on' : ''}" type="button" role="switch"
+            aria-checked="${settings.enabled}" data-sound-toggle aria-label="启用音效"></button>
+        </div>
+        <label class="field">
+          <span class="field-label">音量</span>
+          <input class="sound-range" type="range" min="0" max="100" step="5"
+            value="${initial}" data-sound-volume>
+          <span class="field-hint" data-sound-level>${initial}%</span>
+        </label>
+        <p class="sheet-note">音量设为 0 等同关闭声音；提示音由浏览器本地合成，不会联网。</p>
+      </div>
+    `,
+    actionLabel: '保存',
+    cancelLabel: '取消',
+    onAction: async ({ sheet: sheetEl }) => {
+      const toggle = sheetEl.querySelector('[data-sound-toggle]');
+      const range = sheetEl.querySelector('[data-sound-volume]');
+      if (!toggle || !range) return true;
+
+      const enabled = toggle.classList.contains('is-on');
+      const volume = Number(range.value) / 100;
+      await saveSoundSettings({ enabled, volume });
+      clearSoundCache();
+      showToast('音效设置已保存');
+
+      const soundEl = document.querySelector('[data-value="sound"]');
+      if (soundEl) {
+        soundEl.textContent = enabled ? `开 · ${Math.round(volume * 100)}%` : '关';
+      }
+
+      if (enabled && volume > 0) playReceive();
+      return true;
+    }
+  });
+
+  if (!sheet) return;
+
+  const toggle = sheet.overlay.querySelector('[data-sound-toggle]');
+  const range = sheet.overlay.querySelector('[data-sound-volume]');
+  const level = sheet.overlay.querySelector('[data-sound-level]');
+
+  toggle?.addEventListener('click', () => {
+    const enabled = toggle.classList.toggle('is-on');
+    toggle.setAttribute('aria-checked', String(enabled));
+  });
+
+  range?.addEventListener('input', () => {
+    if (level) level.textContent = `${range.value}%`;
+  });
 }

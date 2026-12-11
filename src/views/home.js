@@ -12,6 +12,7 @@ import {
 } from '../store/contacts.js';
 import { getCheckinState, toggleCheckin } from '../store/checkins.js';
 import { getCardsByModule } from '../store/repos.js';
+import { getLastExportAt } from '../store/preferences.js';
 import { ensureSeed } from '../store/seed.js';
 
 const FEATURE_ITEMS = [
@@ -63,6 +64,9 @@ export function renderHome() {
         break;
       case 'checkin':
         await handleCheckin(el, state);
+        break;
+      case 'backup':
+        location.hash = '#/settings/data';
         break;
       default:
         break;
@@ -163,12 +167,13 @@ async function loadHomeData() {
       return [];
     });
 
-  const [contacts, contact, profile, checkin, quotes] = await Promise.all([
+  const [contacts, contact, profile, checkin, quotes, lastExportAt] = await Promise.all([
     getContacts(),
     getActiveContact(),
     getProfile(),
     getCheckinState(),
-    quotesPromise
+    quotesPromise,
+    getLastExportAt().catch(() => null)
   ]);
 
   const enabledQuotes = quotes.filter((card) => card.enabled && card.text);
@@ -191,18 +196,39 @@ async function loadHomeData() {
     checkin,
     dailyQuote,
     contactAvatar,
-    profileAvatar
+    profileAvatar,
+    lastExportAt
   };
 }
 
 function renderHomeContent(data) {
-  const { contacts, contact, profile, checkin, dailyQuote, contactAvatar, profileAvatar } = data;
+  const { contacts, contact, profile, checkin, dailyQuote, contactAvatar, profileAvatar, lastExportAt } = data;
 
   return `
     ${contact ? renderCoupleCard({ contact, profile, contactAvatar, profileAvatar, contacts }) : renderOnboarding()}
     ${renderMiniCards(dailyQuote, checkin)}
+    ${renderBackupBanner(contacts, lastExportAt)}
     ${renderCheckin(contact, checkin)}
     ${renderFeatureGrid()}
+  `;
+}
+
+function renderBackupBanner(contacts, lastExportAt) {
+  if (!contacts.length) return '';
+
+  const stale = !lastExportAt
+    || Date.now() - lastExportAt > 14 * 24 * 60 * 60 * 1000;
+  if (!stale) return '';
+
+  return `
+    <button class="backup-banner" type="button" data-action="backup">
+      <span class="backup-banner-icon" aria-hidden="true">${icon('download', { size: 18 })}</span>
+      <span class="backup-banner-copy">
+        <strong>${lastExportAt ? '很久没有备份了' : '还没有备份过'}</strong>
+        <span>聊天和图片只在这台设备，建议导出到文件 App 或 iCloud。</span>
+      </span>
+      ${icon('chevronRight', { size: 16 })}
+    </button>
   `;
 }
 
