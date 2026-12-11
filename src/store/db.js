@@ -1,5 +1,5 @@
 const DB_NAME = 'wordcards';
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 
 export const STORES = {
   META: 'meta',
@@ -8,7 +8,8 @@ export const STORES = {
   CARDS: 'cards',
   MEDIA: 'media',
   ARCHIVES: 'archives',
-  SUMMARIES: 'summaries'
+  SUMMARIES: 'summaries',
+  LETTERS: 'letters'
 };
 
 let dbPromise = null;
@@ -61,6 +62,12 @@ export function openDB() {
 
       if (!db.objectStoreNames.contains(STORES.SUMMARIES)) {
         db.createObjectStore(STORES.SUMMARIES, { keyPath: 'contactId' });
+      }
+
+      if (!db.objectStoreNames.contains(STORES.LETTERS)) {
+        const store = db.createObjectStore(STORES.LETTERS, { keyPath: 'id' });
+        store.createIndex('by_contact_time', ['contactId', 'createdAt']);
+        store.createIndex('by_time', 'createdAt');
       }
     };
 

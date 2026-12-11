@@ -10,10 +10,11 @@ import {
   shouldReadNoReply
 } from '../src/services/reply-logic.js';
 
-test('computeDelayMs 按分钟换算并落在范围内', () => {
-  assert.equal(computeDelayMs({ delayMin: 1, delayMax: 1 }, () => 0.5), 60000);
+test('computeDelayMs 按秒换算并限制在 5 分钟内', () => {
+  assert.equal(computeDelayMs({ delayMin: 1, delayMax: 1 }, () => 0.5), 1000);
   assert.equal(computeDelayMs({ delayMin: 0, delayMax: 10 }, () => 0), 0);
-  assert.equal(computeDelayMs({ delayMin: 0, delayMax: 10 }, () => 1), 600000);
+  assert.equal(computeDelayMs({ delayMin: 0, delayMax: 10 }, () => 1), 10000);
+  assert.equal(computeDelayMs({ delayMin: 0, delayMax: 9999 }, () => 1), 300000);
 });
 
 test('pickBurstCount 返回闭区间内的整数', () => {

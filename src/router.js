@@ -2,13 +2,15 @@ import { renderHome } from './views/home.js';
 import { renderCards } from './views/cards.js';
 import { renderSettings } from './views/settings.js';
 import { renderChat } from './views/chat.js';
+import { renderMail } from './views/mail.js';
 
 const TABS = new Set(['home', 'cards', 'settings']);
 const VIEWS = {
   home: renderHome,
   cards: renderCards,
   settings: renderSettings,
-  chat: renderChat
+  chat: renderChat,
+  mail: renderMail
 };
 
 let currentRoute = null;

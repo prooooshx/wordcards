@@ -1770,6 +1770,305 @@ body.chat-open .view {
   text-align: right;
 }
 
+/* ---------- Mailbox ---------- */
+.mail-page .subpage-head {
+  margin-top: 8px;
+}
+
+.mail-tabs {
+  display: flex;
+  gap: 8px;
+  margin: 0 0 14px;
+}
+
+.mail-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 16px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text-2);
+  font-size: 13px;
+  transition: background 0.16s, color 0.16s, border-color 0.16s;
+}
+
+.mail-tab.is-active {
+  border-color: transparent;
+  background: var(--white);
+  color: var(--black);
+}
+
+.mail-count {
+  display: grid;
+  place-items: center;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--pink);
+  color: #2a0a10;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.mail-tab.is-active .mail-count {
+  background: #2a0a10;
+  color: var(--pink);
+}
+
+.mail-list {
+  display: grid;
+  gap: 10px;
+}
+
+.mail-row {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  min-width: 0;
+  padding: 13px 13px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  text-align: left;
+  overflow: hidden;
+  transition: background 0.16s, border-color 0.16s;
+}
+
+.mail-row:active {
+  background: var(--surface-2);
+}
+
+.mail-row.is-unread {
+  border-color: rgba(255, 143, 163, 0.2);
+  background: linear-gradient(180deg, rgba(255, 143, 163, 0.07), var(--surface));
+}
+
+.mail-avatar {
+  flex: none;
+  width: 42px;
+  height: 42px;
+}
+
+.mail-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.mail-title-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.mail-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text);
+  font-size: 14.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.mail-time {
+  flex: none;
+  color: var(--text-3);
+  font-size: 10.5px;
+}
+
+.mail-preview {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-2);
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+
+.mail-preview-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.mail-dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--pink);
+}
+
+.mail-meta {
+  color: var(--text-3);
+  font-size: 10.5px;
+}
+
+/* ---------- Letter detail ---------- */
+.letter-paper {
+  padding: 22px 20px 18px;
+  border-radius: 20px;
+  background:
+    radial-gradient(120% 60% at 100% 0%, rgba(255, 143, 163, 0.12), transparent 55%),
+    linear-gradient(180deg, #f7f3ea 0%, #ebe5d9 100%);
+  color: #2b2926;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+}
+
+.letter-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 14px;
+  border-bottom: 1px dashed rgba(43, 41, 38, 0.18);
+}
+
+.letter-head .avatar {
+  width: 38px;
+  height: 38px;
+  border-color: rgba(0, 0, 0, 0.08);
+  box-shadow: none;
+}
+
+.letter-head .avatar-default {
+  color: rgba(43, 41, 38, 0.55);
+}
+
+.letter-head-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.letter-head-copy strong {
+  color: #2b2926;
+  font-size: 14.5px;
+  font-weight: 600;
+}
+
+.letter-head-copy span {
+  color: rgba(43, 41, 38, 0.55);
+  font-size: 11px;
+}
+
+.letter-body {
+  padding: 16px 2px 4px;
+}
+
+.letter-line {
+  color: #37342f;
+  font-size: 14.5px;
+  line-height: 1.95;
+  letter-spacing: 0.1px;
+  word-break: break-word;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.letter-line + .letter-line {
+  margin-top: 10px;
+}
+
+.letter-line.is-muted {
+  color: rgba(43, 41, 38, 0.45);
+}
+
+.letter-sign {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px dashed rgba(43, 41, 38, 0.18);
+  color: rgba(43, 41, 38, 0.55);
+  font-size: 11.5px;
+}
+
+.mail-page .primary-btn {
+  margin-top: 14px;
+}
+
+/* ---------- Letter compose ---------- */
+.letter-compose-head {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin-bottom: 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+}
+
+.letter-compose-head > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.letter-compose-head strong {
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.letter-compose-head span {
+  color: var(--text-3);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.letter-compose-card {
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--surface);
+}
+
+.letter-textarea {
+  width: 100%;
+  min-height: 240px;
+  padding: 4px 2px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 16px;
+  line-height: 1.8;
+  outline: none;
+  resize: none;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.letter-textarea::placeholder {
+  color: var(--text-3);
+}
+
+.letter-compose-foot {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
 /* ---------- Small phones ---------- */
 @media (max-width: 370px) {
   :root {
@@ -1882,5 +2181,13 @@ body.chat-open .view {
 
   .reply-number {
     width: 56px;
+  }
+
+  .letter-paper {
+    padding: 18px 16px 16px;
+  }
+
+  .letter-line {
+    font-size: 14px;
   }
 }

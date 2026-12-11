@@ -12,11 +12,11 @@ export function randomInt(min, max, random = Math.random) {
   return low + Math.floor(random() * (high - low + 1));
 }
 
-/** 延迟范围（分钟）换算成毫秒。 */
+/** 延迟范围（秒）换算成毫秒，最大 300 秒。 */
 export function computeDelayMs(reply = {}, random = Math.random) {
-  const min = clamp(Number(reply.delayMin) || 0, 0, 1440);
-  const max = clamp(Number(reply.delayMax) || min, min, 1440);
-  return Math.round((min + random() * (max - min)) * 60000);
+  const min = clamp(Number(reply.delayMin) || 0, 0, 300);
+  const max = clamp(Number(reply.delayMax) || min, min, 300);
+  return Math.round((min + random() * (max - min)) * 1000);
 }
 
 export function pickBurstCount(reply = {}, random = Math.random) {

@@ -222,11 +222,11 @@ export function renderContactForm({ id } = {}) {
               <span class="field-label">回复延迟</span>
               <div class="reply-inputs">
                 <input class="field-input reply-number" type="number" inputmode="numeric"
-                  min="0" max="1440" step="1" data-field="delayMin" value="${reply.delayMin}">
+                  min="0" max="300" step="1" data-field="delayMin" value="${reply.delayMin}">
                 <span class="reply-tilde">～</span>
                 <input class="field-input reply-number" type="number" inputmode="numeric"
-                  min="0" max="1440" step="1" data-field="delayMax" value="${reply.delayMax}">
-                <span class="field-hint">分钟</span>
+                  min="0" max="300" step="1" data-field="delayMax" value="${reply.delayMax}">
+                <span class="field-hint">秒</span>
               </div>
             </div>
 
@@ -251,6 +251,7 @@ export function renderContactForm({ id } = {}) {
                 <span class="field-hint">%</span>
               </div>
             </div>
+            <p class="field-hint">延迟范围 0～300 秒（最多 5 分钟），0 表示尽快回复。</p>
           </div>
         </div>
 
@@ -287,8 +288,8 @@ export function renderContactForm({ id } = {}) {
         if (![delayMin, delayMax, burstMin, burstMax, chance].every(Number.isFinite)) {
           throw new Error('回复设置需要填写数字');
         }
-        if (delayMin < 0 || delayMin > 1440 || delayMax < 0 || delayMax > 1440) {
-          throw new Error('回复延迟需要在 0～1440 分钟之间');
+        if (delayMin < 0 || delayMin > 300 || delayMax < 0 || delayMax > 300) {
+          throw new Error('回复延迟需要在 0～300 秒之间（最多 5 分钟）');
         }
         if (delayMax < delayMin) throw new Error('最长延迟不能小于最短延迟');
         if (burstMin < 1 || burstMin > 9 || burstMax < 1 || burstMax > 9) {

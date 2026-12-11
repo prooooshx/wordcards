@@ -4,6 +4,7 @@ import { showToast } from './components/toast.js';
 import { startRouter, navigate } from './router.js';
 import { ensureSeed } from './store/seed.js';
 import { startReplyEngine } from './services/reply-engine.js';
+import { startLetterEngine } from './services/letter-engine.js';
 
 const TABS = [
   { id: 'home', label: '首页', icon: 'phone' },
@@ -111,6 +112,10 @@ function boot() {
 
   startReplyEngine().catch((error) => {
     console.warn('回复引擎启动失败', error);
+  });
+
+  startLetterEngine().catch((error) => {
+    console.warn('信箱引擎启动失败', error);
   });
 }
 

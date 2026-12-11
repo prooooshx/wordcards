@@ -8,11 +8,12 @@ import {
 } from './db.js';
 import { getMeta, setMeta } from './repos.js';
 import { deleteMessagesForContact } from './messages.js';
+import { deleteLettersForContact } from './letters.js';
 import { todayKey } from '../utils/date.js';
 
 const DEFAULT_REPLY = {
   enabled: true,
-  delayMin: 1,
+  delayMin: 3,
   delayMax: 30,
   burstMin: 1,
   burstMax: 3,
@@ -36,10 +37,10 @@ function clampChance(value, fallback) {
 export function normalizeReply(input = {}, base = DEFAULT_REPLY) {
   const source = input && typeof input === 'object' ? input : {};
 
-  const delayMin = clampInteger(source.delayMin, base.delayMin, 0, 1440);
+  const delayMin = clampInteger(source.delayMin, base.delayMin, 0, 300);
   const delayMax = Math.max(
     delayMin,
-    clampInteger(source.delayMax, Math.max(base.delayMax, delayMin), 0, 1440)
+    clampInteger(source.delayMax, Math.max(base.delayMax, delayMin), 0, 300)
   );
   const burstMin = clampInteger(source.burstMin, base.burstMin, 1, 9);
   const burstMax = Math.max(
@@ -120,7 +121,10 @@ export async function createContact({
     updatedAt: now,
     lastMessageAt: now,
     unread: 0,
-    nextReplyAt: null
+    nextReplyAt: null,
+    letterUnread: 0,
+    letterReplyAt: null,
+    lastLetterAt: 0
   };
 
   await writeOne(STORES.CONTACTS, contact);
@@ -172,6 +176,7 @@ export async function deleteContact(id) {
   if (!contact) return null;
 
   await deleteMessagesForContact(id);
+  await deleteLettersForContact(id);
   await removeOne(STORES.CONTACTS, id);
 
   const activeId = await getActiveContactId();
@@ -210,6 +215,24 @@ export async function markContactRead(id) {
     if (!contact.unread && contact.lastReadAt) return { ...contact, unread: 0 };
     return { ...contact, unread: 0, lastReadAt: Date.now() };
   });
+}
+
+export async function setLetterSchedule(id, replyAt) {
+  return updateOne(STORES.CONTACTS, id, (contact) => ({
+    ...contact,
+    letterReplyAt: replyAt || null
+  }));
+}
+
+export async function applyLetterActivity(id, {
+  lastLetterAt = 0,
+  unreadDelta = 0
+} = {}) {
+  return updateOne(STORES.CONTACTS, id, (contact) => ({
+    ...contact,
+    lastLetterAt: Math.max(contact.lastLetterAt || 0, Number(lastLetterAt) || 0),
+    letterUnread: Math.max(0, (contact.letterUnread || 0) + Number(unreadDelta || 0))
+  }));
 }
 
 export async function getProfile() {

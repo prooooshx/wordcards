@@ -48,6 +48,16 @@ export function renderHome() {
         return;
       }
 
+      if (target.dataset.feature === 'mail') {
+        if (!state?.contact) {
+          showToast('先创建一个联系人');
+          location.hash = '#/settings/contact/new';
+          return;
+        }
+        location.hash = '#/mail';
+        return;
+      }
+
       showToast('即将上线');
       return;
     }
@@ -197,19 +207,33 @@ async function loadHomeData() {
     dailyQuote,
     contactAvatar,
     profileAvatar,
-    lastExportAt
+    lastExportAt,
+    letterUnread: contacts.reduce(
+      (sum, item) => sum + (Number(item.letterUnread) || 0),
+      0
+    )
   };
 }
 
 function renderHomeContent(data) {
-  const { contacts, contact, profile, checkin, dailyQuote, contactAvatar, profileAvatar, lastExportAt } = data;
+  const {
+    contacts,
+    contact,
+    profile,
+    checkin,
+    dailyQuote,
+    contactAvatar,
+    profileAvatar,
+    lastExportAt,
+    letterUnread
+  } = data;
 
   return `
     ${contact ? renderCoupleCard({ contact, profile, contactAvatar, profileAvatar, contacts }) : renderOnboarding()}
     ${renderMiniCards(dailyQuote, checkin)}
     ${renderBackupBanner(contacts, lastExportAt)}
     ${renderCheckin(contact, checkin)}
-    ${renderFeatureGrid()}
+    ${renderFeatureGrid(letterUnread)}
   `;
 }
 
@@ -305,12 +329,17 @@ function renderCheckin(contact, checkin) {
   `;
 }
 
-function renderFeatureGrid() {
+function renderFeatureGrid(letterUnread = 0) {
   return `
     <section class="feature-grid" aria-label="功能">
       ${FEATURE_ITEMS.map((item) => `
         <button class="feature" type="button" data-feature="${item.id}" aria-label="${item.label}">
-          <span class="feature-icon">${icon(item.icon, { size: 25 })}</span>
+          <span class="feature-icon">
+            ${icon(item.icon, { size: 25 })}
+            ${item.id === 'mail' && letterUnread > 0
+              ? `<span class="feature-badge">${letterUnread > 99 ? '99+' : letterUnread}</span>`
+              : ''}
+          </span>
           <span class="feature-label">${item.label}</span>
         </button>
       `).join('')}

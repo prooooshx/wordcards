@@ -1,7 +1,7 @@
 import { DEFAULT_CARDS } from '../data/default-cards.js';
 import { openDB, STORES } from './db.js';
 
-export const SEED_VERSION = 1;
+export const SEED_VERSION = 2;
 
 let seedPromise = null;
 

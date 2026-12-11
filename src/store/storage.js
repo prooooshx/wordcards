@@ -28,7 +28,8 @@ async function readAllData() {
     readAll(STORES.CARDS),
     readAll(STORES.MEDIA),
     readAll(STORES.ARCHIVES),
-    readAll(STORES.SUMMARIES)
+    readAll(STORES.SUMMARIES),
+    readAll(STORES.LETTERS)
   ]);
 }
 
@@ -46,7 +47,7 @@ function referencedMediaIds(messages, contacts, profile) {
 
 /** 存储占用、分类统计与可清理项。 */
 export async function getStorageSummary(now = Date.now()) {
-  const [meta, contacts, messages, cards, media, archives, summaries] = await readAllData();
+  const [meta, contacts, messages, cards, media, archives, summaries, letters] = await readAllData();
 
   const profile = meta.find((record) => record.key === 'profile')?.value || null;
   const referenced = referencedMediaIds(messages, contacts, profile);
@@ -90,6 +91,7 @@ export async function getStorageSummary(now = Date.now()) {
     messages: { bytes: jsonBytes(messages), count: messages.length },
     media: { bytes: mediaTotal, count: media.length },
     cards: { bytes: jsonBytes(cards), count: cards.length },
+    letters: { bytes: jsonBytes(letters), count: letters.length },
     contacts: { bytes: jsonBytes(contacts), count: contacts.length },
     other: {
       bytes: jsonBytes(meta) + jsonBytes(archives) + jsonBytes(summaries),
@@ -119,7 +121,8 @@ export async function getStorageSummary(now = Date.now()) {
       contacts: contacts.length,
       messages: messages.length,
       cards: cards.length,
-      media: media.length
+      media: media.length,
+      letters: letters.length
     },
     cleanup: {
       thumbnails: { count: thumbCount, bytes: thumbBytes },

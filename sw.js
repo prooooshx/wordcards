@@ -1,7 +1,7 @@
 /* 字卡 · 梦角 — Service Worker
  * 只缓存同源静态资源；用户数据在 IndexedDB，不经过这里。
  */
-const VERSION = 'm6-1';
+const VERSION = 'm7-1';
 const CACHE_PREFIX = 'wordcards-';
 const CACHE = `${CACHE_PREFIX}${VERSION}`;
 const SCOPE = self.registration.scope;
@@ -31,12 +31,15 @@ const ASSETS = [
   './src/store/backup-logic.js',
   './src/store/contacts.js',
   './src/store/checkins.js',
+  './src/store/letters.js',
   './src/store/media.js',
   './src/store/messages.js',
   './src/store/preferences.js',
   './src/store/repos.js',
   './src/store/seed.js',
   './src/store/storage.js',
+  './src/services/letter-engine.js',
+  './src/services/letter-logic.js',
   './src/services/reply-engine.js',
   './src/services/reply-logic.js',
   './src/services/sound.js',
@@ -46,6 +49,7 @@ const ASSETS = [
   './src/views/contacts.js',
   './src/views/chat.js',
   './src/views/data.js',
+  './src/views/mail.js',
   './src/styles/tokens.css',
   './src/styles/base.css',
   './src/styles/components.css',

@@ -21,8 +21,8 @@ export const CARD_MODULES = [
     id: 'letter',
     name: '信件',
     icon: 'mail',
-    desc: '写信时随机挑选',
-    enabled: false
+    desc: '梦角回信时随机挑选',
+    enabled: true
   },
   {
     id: 'moments',

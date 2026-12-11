@@ -49,14 +49,15 @@ function base64ToBlob(base64, mime) {
 }
 
 async function buildBackupPayload() {
-  const [meta, contacts, messages, cards, media, archives, summaries] = await Promise.all([
+  const [meta, contacts, messages, cards, media, archives, summaries, letters] = await Promise.all([
     readAll(STORES.META),
     readAll(STORES.CONTACTS),
     readAll(STORES.MESSAGES),
     readAll(STORES.CARDS),
     readAll(STORES.MEDIA),
     readAll(STORES.ARCHIVES),
-    readAll(STORES.SUMMARIES)
+    readAll(STORES.SUMMARIES),
+    readAll(STORES.LETTERS)
   ]);
 
   const mediaData = [];
@@ -100,7 +101,8 @@ async function buildBackupPayload() {
       cards,
       media: mediaData,
       archives,
-      summaries
+      summaries,
+      letters
     }
   };
 }
@@ -233,7 +235,8 @@ async function clearAllStores() {
     STORES.CARDS,
     STORES.MEDIA,
     STORES.ARCHIVES,
-    STORES.SUMMARIES
+    STORES.SUMMARIES,
+    STORES.LETTERS
   ];
   const tx = db.transaction(names, 'readwrite');
   for (const name of names) tx.objectStore(name).clear();
@@ -286,13 +289,14 @@ export async function importBackup(payload, { mode = 'merge' } = {}) {
   if (replacing) await clearAllStores();
   if (meta.length) await writeMany(STORES.META, meta);
 
-  const [contacts, messages, cards, media, archives, summaries] = await Promise.all([
+  const [contacts, messages, cards, media, archives, summaries, letters] = await Promise.all([
     mergeStore(STORES.CONTACTS, data.contacts),
     mergeStore(STORES.MESSAGES, data.messages),
     mergeStore(STORES.CARDS, data.cards),
     mergeStore(STORES.MEDIA, mediaData),
     mergeStore(STORES.ARCHIVES, data.archives),
-    mergeStore(STORES.SUMMARIES, data.summaries, 'contactId')
+    mergeStore(STORES.SUMMARIES, data.summaries, 'contactId'),
+    mergeStore(STORES.LETTERS, data.letters)
   ]);
 
   return {
@@ -304,7 +308,8 @@ export async function importBackup(payload, { mode = 'merge' } = {}) {
     messages: messages.added + messages.updated,
     cards: cards.added + cards.updated,
     archives: archives.added + archives.updated,
-    summaries: summaries.added + summaries.updated
+    summaries: summaries.added + summaries.updated,
+    letters: letters.added + letters.updated
   };
 }
 
