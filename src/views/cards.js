@@ -125,6 +125,9 @@ function renderModuleDetail(el, module) {
     </header>
 
     ${module.enabled ? '' : '<p class="module-hint">该模块将在后续版本启用；现在录入的字卡会先保存在本地。</p>'}
+    ${module.id === 'pat'
+      ? '<p class="module-hint">每条内容是一句完整的拍一拍消息，用 {name} 代表对方名字。聊天中点「拍一拍」会随机选一条。</p>'
+      : ''}
 
     <div class="search-bar">
       ${icon('search', { size: 18 })}
@@ -341,7 +344,7 @@ function renderModuleDetail(el, module) {
         <label class="field">
           <span class="field-label">字卡内容</span>
           <textarea class="field-textarea" data-field="text" rows="4" maxlength="${MAX_TEXT_LENGTH}"
-            placeholder="写一句 TA 会说的话…">${isEdit ? escapeHtml(card.text) : ''}</textarea>
+            placeholder="${module.id === 'pat' ? '例如：你轻轻拍了拍 {name} 的头' : '写一句 TA 会说的话…'}">${isEdit ? escapeHtml(card.text) : ''}</textarea>
         </label>
         <div class="field-row">
           <span class="field-label">标签</span>

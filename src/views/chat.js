@@ -14,12 +14,15 @@ import {
   setMessageStatus
 } from '../store/messages.js';
 import { getMediaURL, getThumbURL, saveChatImage } from '../store/media.js';
+import { getCardsByModule } from '../store/repos.js';
+import { ensureSeed } from '../store/seed.js';
 import {
   notifyUserMessage,
   setActiveChat,
   subscribeReplyEvents
 } from '../services/reply-engine.js';
 import { unlockSound, playSend } from '../services/sound.js';
+import { pickPatCard, renderPatText } from '../services/pat-logic.js';
 import { escapeHtml } from '../utils/html.js';
 import { dayKey, formatChatDate } from '../utils/date.js';
 
@@ -596,6 +599,33 @@ export function renderChat({ segments = [] } = {}) {
       });
     }
 
+    async function sendPat() {
+      let template = '你拍了拍 {name}';
+      let patCardId = null;
+
+      try {
+        await ensureSeed().catch(() => {});
+        const cards = await getCardsByModule('pat');
+        const recentIds = messages
+          .filter((message) => message.type === 'pat' && message.meta?.patCardId)
+          .slice(-6)
+          .map((message) => message.meta.patCardId);
+        const card = pickPatCard(cards, { recentIds });
+        if (card) {
+          template = card.text;
+          patCardId = card.id;
+        }
+      } catch (error) {
+        console.warn('拍一拍字卡加载失败', error);
+      }
+
+      await sendUserMessage({
+        type: 'pat',
+        text: renderPatText(template, contact.name),
+        meta: patCardId ? { patCardId } : {}
+      });
+    }
+
     function handleTool(tool) {
       if (tool === 'stickers') {
         openPanel('stickers');
@@ -604,7 +634,7 @@ export function renderChat({ segments = [] } = {}) {
 
       if (tool === 'pat') {
         closePanels();
-        sendUserMessage({ type: 'pat', text: `你拍了拍 ${contact.name}` });
+        sendPat();
         return;
       }
 

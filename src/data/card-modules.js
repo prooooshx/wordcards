@@ -11,6 +11,13 @@ export const CARD_MODULES = [
     enabled: true
   },
   {
+    id: 'pat',
+    name: '拍一拍',
+    icon: 'hand',
+    desc: '聊天里拍一拍时随机选择',
+    enabled: true
+  },
+  {
     id: 'daily_quote',
     name: '今日寄语',
     icon: 'sparkles',
