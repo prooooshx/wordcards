@@ -278,14 +278,13 @@ export async function importBackup(payload, { mode = 'merge' } = {}) {
   const data = validated.data;
   const replacing = mode === 'replace';
 
-  if (replacing) await clearAllStores();
-
   const meta = (Array.isArray(data.meta) ? data.meta : []).filter(allowedMeta);
-  if (meta.length) await writeMany(STORES.META, meta);
-
   const mediaData = (Array.isArray(data.media) ? data.media : [])
     .map(mediaFromBackup)
     .filter(Boolean);
+
+  if (replacing) await clearAllStores();
+  if (meta.length) await writeMany(STORES.META, meta);
 
   const [contacts, messages, cards, media, archives, summaries] = await Promise.all([
     mergeStore(STORES.CONTACTS, data.contacts),
