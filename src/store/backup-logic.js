@@ -68,6 +68,7 @@ export function summarizeBackupData(data = {}) {
     meta: list(data.meta),
     archives: list(data.archives),
     summaries: list(data.summaries),
-    letters: list(data.letters)
+    letters: list(data.letters),
+    entries: list(data.entries)
   };
 }

@@ -58,6 +58,19 @@ export function renderHome() {
         return;
       }
 
+      const routes = {
+        group: '#/group',
+        moments: '#/moments',
+        calendar: '#/calendar',
+        anniversary: '#/anniversary',
+        tarot: '#/tarot',
+        favorites: '#/favorites'
+      };
+      if (routes[target.dataset.feature]) {
+        location.hash = routes[target.dataset.feature];
+        return;
+      }
+
       showToast('即将上线');
       return;
     }
@@ -77,6 +90,9 @@ export function renderHome() {
         break;
       case 'backup':
         location.hash = '#/settings/data';
+        break;
+      case 'more':
+        location.hash = '#/more';
         break;
       default:
         break;
@@ -234,6 +250,9 @@ function renderHomeContent(data) {
     ${renderBackupBanner(contacts, lastExportAt)}
     ${renderCheckin(contact, checkin)}
     ${renderFeatureGrid(letterUnread)}
+    <button class="more-link" type="button" data-action="more">
+      更多功能 ${icon('chevronRight', { size: 15 })}
+    </button>
   `;
 }
 

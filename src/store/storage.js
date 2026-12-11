@@ -29,11 +29,12 @@ async function readAllData() {
     readAll(STORES.MEDIA),
     readAll(STORES.ARCHIVES),
     readAll(STORES.SUMMARIES),
-    readAll(STORES.LETTERS)
+    readAll(STORES.LETTERS),
+    readAll(STORES.ENTRIES)
   ]);
 }
 
-function referencedMediaIds(messages, contacts, profile) {
+function referencedMediaIds(messages, contacts, profile, entries = []) {
   const ids = new Set();
   for (const message of messages) {
     if (message.mediaId) ids.add(message.mediaId);
@@ -41,16 +42,19 @@ function referencedMediaIds(messages, contacts, profile) {
   for (const contact of contacts) {
     if (contact.avatarMediaId) ids.add(contact.avatarMediaId);
   }
+  for (const entry of entries) {
+    if (entry.mediaId) ids.add(entry.mediaId);
+  }
   if (profile?.avatarMediaId) ids.add(profile.avatarMediaId);
   return ids;
 }
 
 /** 存储占用、分类统计与可清理项。 */
 export async function getStorageSummary(now = Date.now()) {
-  const [meta, contacts, messages, cards, media, archives, summaries, letters] = await readAllData();
+  const [meta, contacts, messages, cards, media, archives, summaries, letters, entries] = await readAllData();
 
   const profile = meta.find((record) => record.key === 'profile')?.value || null;
-  const referenced = referencedMediaIds(messages, contacts, profile);
+  const referenced = referencedMediaIds(messages, contacts, profile, entries);
 
   let mediaTotal = 0;
   let orphanCount = 0;
@@ -92,6 +96,7 @@ export async function getStorageSummary(now = Date.now()) {
     media: { bytes: mediaTotal, count: media.length },
     cards: { bytes: jsonBytes(cards), count: cards.length },
     letters: { bytes: jsonBytes(letters), count: letters.length },
+    entries: { bytes: jsonBytes(entries), count: entries.length },
     contacts: { bytes: jsonBytes(contacts), count: contacts.length },
     other: {
       bytes: jsonBytes(meta) + jsonBytes(archives) + jsonBytes(summaries),
@@ -122,7 +127,8 @@ export async function getStorageSummary(now = Date.now()) {
       messages: messages.length,
       cards: cards.length,
       media: media.length,
-      letters: letters.length
+      letters: letters.length,
+      entries: entries.length
     },
     cleanup: {
       thumbnails: { count: thumbCount, bytes: thumbBytes },
@@ -211,15 +217,16 @@ export async function compressOldImages({ days = OLD_IMAGE_DAYS, now = Date.now(
 
 /** 删除没有被消息、联系人或个人资料引用的图片。 */
 export async function reclaimOrphanMedia() {
-  const [meta, contacts, messages, media] = await Promise.all([
+  const [meta, contacts, messages, media, entries] = await Promise.all([
     readAll(STORES.META),
     readAll(STORES.CONTACTS),
     readAll(STORES.MESSAGES),
-    readAll(STORES.MEDIA)
+    readAll(STORES.MEDIA),
+    readAll(STORES.ENTRIES)
   ]);
 
   const profile = meta.find((record) => record.key === 'profile')?.value || null;
-  const referenced = referencedMediaIds(messages, contacts, profile);
+  const referenced = referencedMediaIds(messages, contacts, profile, entries);
   let count = 0;
   let freed = 0;
 

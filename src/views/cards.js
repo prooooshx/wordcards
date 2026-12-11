@@ -3,6 +3,7 @@ import { icon } from '../components/icons.js';
 import { showSheet } from '../components/sheet.js';
 import { showToast } from '../components/toast.js';
 import { ensureSeed } from '../store/seed.js';
+import { getFavoriteCardIds, toggleFavoriteCard } from '../store/favorites.js';
 import {
   MAX_TEXT_LENGTH,
   createCustomCard,
@@ -152,6 +153,7 @@ function renderModuleDetail(el, module) {
   const searchEl = el.querySelector('[data-search]');
 
   let cards = [];
+  let favoriteIds = new Set();
   let query = '';
   let filter = 'all';
   let loading = true;
@@ -186,7 +188,7 @@ function renderModuleDetail(el, module) {
   });
 
   listEl.addEventListener('click', async (event) => {
-    const target = event.target.closest('[data-edit], [data-delete], [data-toggle], [data-add], [data-clear], [data-retry]');
+    const target = event.target.closest('[data-edit], [data-delete], [data-toggle], [data-favorite], [data-add], [data-clear], [data-retry]');
     if (!target) return;
 
     if (target.dataset.retry !== undefined) {
@@ -207,9 +209,28 @@ function renderModuleDetail(el, module) {
       return;
     }
 
-    const id = target.dataset.edit || target.dataset.delete || target.dataset.toggle;
+    const id = target.dataset.edit
+      || target.dataset.delete
+      || target.dataset.toggle
+      || target.dataset.favorite;
     const card = cards.find((item) => item.id === id);
     if (!card) return;
+
+    if (target.dataset.favorite) {
+      target.disabled = true;
+      try {
+        const favored = await toggleFavoriteCard(card);
+        if (favored) favoriteIds.add(card.id);
+        else favoriteIds.delete(card.id);
+        renderList();
+        showToast(favored ? '已收藏' : '已取消收藏');
+      } catch (error) {
+        console.error(error);
+        showToast(error.message || '操作失败');
+        target.disabled = false;
+      }
+      return;
+    }
 
     if (target.dataset.edit) {
       openEditor(card);
@@ -303,6 +324,11 @@ function renderModuleDetail(el, module) {
             ${card.source === 'system' ? `${icon('lock', { size: 12 })} 系统` : '自定义'}
           </span>
           <span class="spacer"></span>
+          <button class="icon-btn-sm favorite-btn ${favoriteIds.has(card.id) ? 'is-fav' : ''}"
+            type="button" data-favorite="${card.id}"
+            aria-label="${favoriteIds.has(card.id) ? '取消收藏' : '收藏字卡'}">
+            ${icon(favoriteIds.has(card.id) ? 'bookmarkFilled' : 'bookmark', { size: 16 })}
+          </button>
           ${card.source === 'custom'
             ? `<button class="icon-btn-sm" type="button" data-edit="${card.id}" aria-label="编辑字卡">${icon('edit', { size: 16 })}</button>
                <button class="icon-btn-sm is-danger" type="button" data-delete="${card.id}" aria-label="删除字卡">${icon('trash', { size: 16 })}</button>`
@@ -322,7 +348,10 @@ function renderModuleDetail(el, module) {
 
     try {
       await ensureSeed();
-      cards = await getCardsByModule(module.id);
+      [cards, favoriteIds] = await Promise.all([
+        getCardsByModule(module.id),
+        getFavoriteCardIds()
+      ]);
       if (!el.isConnected) return;
       loading = false;
       updateSummary();

@@ -149,6 +149,12 @@ function content(summary, lastExport) {
           countText: `${counts.letters} 封`
         })}
         ${storageRow({
+          iconName: 'sparkles',
+          label: '功能记录',
+          bytes: breakdown.entries.bytes,
+          countText: `${counts.entries} 条`
+        })}
+        ${storageRow({
           iconName: 'user',
           label: '联系人',
           bytes: breakdown.contacts.bytes,
@@ -352,6 +358,7 @@ export function renderDataPage() {
             <span>聊天消息</span><strong>${counts.messages} 条</strong>
             <span>字卡</span><strong>${counts.cards} 张</strong>
             <span>信件</span><strong>${counts.letters} 封</strong>
+            <span>功能记录</span><strong>${counts.entries} 条</strong>
             <span>图片</span><strong>${counts.media} 个</strong>
           </div>
           <p class="sheet-note">

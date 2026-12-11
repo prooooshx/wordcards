@@ -73,7 +73,8 @@ test('summarizeBackupData 统计各类记录', () => {
     meta: 0,
     archives: 0,
     summaries: 0,
-    letters: 0
+    letters: 0,
+    entries: 0
   });
 });
 

@@ -79,6 +79,7 @@ function renderSettingsMain() {
     <section class="settings-group">
       ${row({ iconName: 'download', label: '导出 / 导入数据', value: '', dataKey: 'backup', action: 'backup' })}
       ${row({ iconName: 'database', label: '管理数据', action: 'storage' })}
+      ${row({ iconName: 'sparkles', label: 'AI 设置', action: 'ai' })}
     </section>
 
     <section class="settings-group">
@@ -119,6 +120,9 @@ function renderSettingsMain() {
       case 'storage':
         location.hash = '#/settings/data';
         break;
+      case 'ai':
+        location.hash = '#/more/ai';
+        break;
       case 'install':
         showSheet({ title: '添加到主屏幕', body: INSTALL_BODY });
         break;
@@ -130,7 +134,7 @@ function renderSettingsMain() {
           title: '关于',
           body: `
             <p>${escapeHtml(APP.title)} v${escapeHtml(APP.version)}</p>
-            <p>当前已接入联系人、首页、字卡库、聊天回复、信箱、数据备份与清理。朋友圈、群聊等模块会在后续版本继续加入。</p>
+            <p>当前已接入联系人、首页、字卡库、聊天、信箱、群聊、朋友圈、日历、纪念日、占卜、收藏与更多功能初版。AI 真实请求、场景贴图等细节会继续细化。</p>
           `
         });
         break;

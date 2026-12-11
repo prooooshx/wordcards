@@ -1,6 +1,6 @@
 export const APP = {
   title: '字卡 · 梦角',
-  version: '0.8.0'
+  version: '0.9.0'
 };
 
 /**
@@ -15,10 +15,10 @@ export const FEATURES = {
   settings: true,
   backup: true,
   mail: true,
-  moments: false,
-  tarot: false,
+  moments: true,
+  tarot: true,
   art: false,
-  groupChat: false,
+  groupChat: true,
   push: false,
   proxyAI: false
 };

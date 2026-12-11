@@ -9,6 +9,7 @@ import {
 import { getMeta, setMeta } from './repos.js';
 import { deleteMessagesForContact } from './messages.js';
 import { deleteLettersForContact } from './letters.js';
+import { deleteEntriesForContact } from './entries.js';
 import { todayKey } from '../utils/date.js';
 
 const DEFAULT_REPLY = {
@@ -177,6 +178,7 @@ export async function deleteContact(id) {
 
   await deleteMessagesForContact(id);
   await deleteLettersForContact(id);
+  await deleteEntriesForContact(id);
   await removeOne(STORES.CONTACTS, id);
 
   const activeId = await getActiveContactId();

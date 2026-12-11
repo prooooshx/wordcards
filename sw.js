@@ -1,7 +1,7 @@
 /* 字卡 · 梦角 — Service Worker
  * 只缓存同源静态资源；用户数据在 IndexedDB，不经过这里。
  */
-const VERSION = 'm8-1';
+const VERSION = 'm9-1';
 const CACHE_PREFIX = 'wordcards-';
 const CACHE = `${CACHE_PREFIX}${VERSION}`;
 const SCOPE = self.registration.scope;
@@ -19,10 +19,12 @@ const ASSETS = [
   './src/components/toast.js',
   './src/components/sheet.js',
   './src/components/message.js',
+  './src/components/page.js',
   './src/data/card-modules.js',
   './src/data/default-cards.js',
   './src/data/emoji.js',
   './src/data/stickers.js',
+  './src/data/tarot.js',
   './src/utils/date.js',
   './src/utils/format.js',
   './src/utils/html.js',
@@ -31,6 +33,8 @@ const ASSETS = [
   './src/store/backup-logic.js',
   './src/store/contacts.js',
   './src/store/checkins.js',
+  './src/store/entries.js',
+  './src/store/favorites.js',
   './src/store/letters.js',
   './src/store/media.js',
   './src/store/messages.js',
@@ -44,6 +48,7 @@ const ASSETS = [
   './src/services/reply-engine.js',
   './src/services/reply-logic.js',
   './src/services/sound.js',
+  './src/services/tarot-logic.js',
   './src/views/home.js',
   './src/views/cards.js',
   './src/views/settings.js',
@@ -51,6 +56,13 @@ const ASSETS = [
   './src/views/chat.js',
   './src/views/data.js',
   './src/views/mail.js',
+  './src/views/group.js',
+  './src/views/moments.js',
+  './src/views/calendar.js',
+  './src/views/anniversary.js',
+  './src/views/tarot.js',
+  './src/views/favorites.js',
+  './src/views/more.js',
   './src/styles/tokens.css',
   './src/styles/base.css',
   './src/styles/components.css',

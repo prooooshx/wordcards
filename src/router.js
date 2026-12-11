@@ -3,6 +3,13 @@ import { renderCards } from './views/cards.js';
 import { renderSettings } from './views/settings.js';
 import { renderChat } from './views/chat.js';
 import { renderMail } from './views/mail.js';
+import { renderGroup } from './views/group.js';
+import { renderMoments } from './views/moments.js';
+import { renderCalendar } from './views/calendar.js';
+import { renderAnniversary } from './views/anniversary.js';
+import { renderTarot } from './views/tarot.js';
+import { renderFavorites } from './views/favorites.js';
+import { renderMore } from './views/more.js';
 
 const TABS = new Set(['home', 'cards', 'settings']);
 const VIEWS = {
@@ -10,7 +17,14 @@ const VIEWS = {
   cards: renderCards,
   settings: renderSettings,
   chat: renderChat,
-  mail: renderMail
+  mail: renderMail,
+  group: renderGroup,
+  moments: renderMoments,
+  calendar: renderCalendar,
+  anniversary: renderAnniversary,
+  tarot: renderTarot,
+  favorites: renderFavorites,
+  more: renderMore
 };
 
 let currentRoute = null;

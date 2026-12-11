@@ -36,41 +36,41 @@ export const CARD_MODULES = [
     name: '朋友圈',
     icon: 'more',
     desc: '朋友圈文案与配图',
-    enabled: false
+    enabled: true
   },
   {
     id: 'anniversary',
     name: '纪念日',
     icon: 'heart',
     desc: '纪念日当天的表达',
-    enabled: false
+    enabled: true
   },
   {
     id: 'period',
     name: '经期关心',
     icon: 'calendar',
     desc: '经期期间的关心',
-    enabled: false
+    enabled: true
   },
   {
     id: 'gift',
     name: '心意',
     icon: 'gift',
     desc: '礼物与红包相关',
-    enabled: false
+    enabled: true
   },
   {
     id: 'dream',
     name: '梦记录',
     icon: 'moon',
     desc: '梦角做梦的内容',
-    enabled: false
+    enabled: true
   },
   {
     id: 'interaction',
     name: '互动',
     icon: 'group',
     desc: '互动场景中的对话',
-    enabled: false
+    enabled: true
   }
 ];

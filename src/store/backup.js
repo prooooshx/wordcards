@@ -26,6 +26,15 @@ function allowedMeta(record) {
   );
 }
 
+/** AI 配置只导出模型/地址，API Key 留在本机。 */
+function sanitizeMeta(record) {
+  if (record?.key !== 'aiConfig' || !record.value || typeof record.value !== 'object') {
+    return record;
+  }
+  const { apiKey, ...rest } = record.value;
+  return { ...record, value: rest };
+}
+
 function bytesToBase64(bytes) {
   let binary = '';
   const chunk = 0x8000;
@@ -49,7 +58,7 @@ function base64ToBlob(base64, mime) {
 }
 
 async function buildBackupPayload() {
-  const [meta, contacts, messages, cards, media, archives, summaries, letters] = await Promise.all([
+  const [meta, contacts, messages, cards, media, archives, summaries, letters, entries] = await Promise.all([
     readAll(STORES.META),
     readAll(STORES.CONTACTS),
     readAll(STORES.MESSAGES),
@@ -57,7 +66,8 @@ async function buildBackupPayload() {
     readAll(STORES.MEDIA),
     readAll(STORES.ARCHIVES),
     readAll(STORES.SUMMARIES),
-    readAll(STORES.LETTERS)
+    readAll(STORES.LETTERS),
+    readAll(STORES.ENTRIES)
   ]);
 
   const mediaData = [];
@@ -95,14 +105,15 @@ async function buildBackupPayload() {
     schemaVersion: BACKUP_SCHEMA_VERSION,
     exportedAt: Date.now(),
     data: {
-      meta: meta.filter(allowedMeta),
+      meta: meta.filter(allowedMeta).map(sanitizeMeta),
       contacts,
       messages,
       cards,
       media: mediaData,
       archives,
       summaries,
-      letters
+      letters,
+      entries
     }
   };
 }
@@ -236,7 +247,8 @@ async function clearAllStores() {
     STORES.MEDIA,
     STORES.ARCHIVES,
     STORES.SUMMARIES,
-    STORES.LETTERS
+    STORES.LETTERS,
+    STORES.ENTRIES
   ];
   const tx = db.transaction(names, 'readwrite');
   for (const name of names) tx.objectStore(name).clear();
@@ -281,7 +293,9 @@ export async function importBackup(payload, { mode = 'merge' } = {}) {
   const data = validated.data;
   const replacing = mode === 'replace';
 
-  const meta = (Array.isArray(data.meta) ? data.meta : []).filter(allowedMeta);
+  const meta = (Array.isArray(data.meta) ? data.meta : [])
+    .filter(allowedMeta)
+    .map(sanitizeMeta);
   const mediaData = (Array.isArray(data.media) ? data.media : [])
     .map(mediaFromBackup)
     .filter(Boolean);
@@ -289,14 +303,15 @@ export async function importBackup(payload, { mode = 'merge' } = {}) {
   if (replacing) await clearAllStores();
   if (meta.length) await writeMany(STORES.META, meta);
 
-  const [contacts, messages, cards, media, archives, summaries, letters] = await Promise.all([
+  const [contacts, messages, cards, media, archives, summaries, letters, entries] = await Promise.all([
     mergeStore(STORES.CONTACTS, data.contacts),
     mergeStore(STORES.MESSAGES, data.messages),
     mergeStore(STORES.CARDS, data.cards),
     mergeStore(STORES.MEDIA, mediaData),
     mergeStore(STORES.ARCHIVES, data.archives),
     mergeStore(STORES.SUMMARIES, data.summaries, 'contactId'),
-    mergeStore(STORES.LETTERS, data.letters)
+    mergeStore(STORES.LETTERS, data.letters),
+    mergeStore(STORES.ENTRIES, data.entries)
   ]);
 
   return {
@@ -309,7 +324,8 @@ export async function importBackup(payload, { mode = 'merge' } = {}) {
     cards: cards.added + cards.updated,
     archives: archives.added + archives.updated,
     summaries: summaries.added + summaries.updated,
-    letters: letters.added + letters.updated
+    letters: letters.added + letters.updated,
+    entries: entries.added + entries.updated
   };
 }
 
