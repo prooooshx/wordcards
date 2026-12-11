@@ -161,6 +161,40 @@ async function finishBatch(contactId, messages) {
   }
 }
 
+/** 已读不回时补一条状态消息，让聊天里有明确反馈。 */
+async function sendReadNoReplyStatus(contact, { catchUp, since, dueAt }, now) {
+  const stillExists = await getContact(contact.id).catch(() => null);
+  if (!stillExists) return;
+
+  let createdAt = now;
+  try {
+    const latest = await getRecentMessages(contact.id, 1);
+    const latestAt = latest[latest.length - 1]?.createdAt || 0;
+    createdAt = Math.min(
+      now,
+      Math.max(latestAt + 1000, Number(dueAt) || 0, Number(since) || 0)
+    );
+  } catch {
+    createdAt = now;
+  }
+
+  const data = {
+    sender: 'contact',
+    type: 'notice',
+    text: '已读不回',
+    meta: { kind: 'readNoReply' },
+    status: 'sent',
+    createdAt
+  };
+
+  const messages = catchUp
+    ? await addMessages(contact.id, [data])
+    : [await addMessage(contact.id, data)];
+
+  emit({ type: 'messages', contactId: contact.id, messages });
+  await finishBatch(contact.id, messages);
+}
+
 async function deliverCatchUp(contact, { since, dueAt }, now) {
   const cards = await loadReplyCards(contact);
   if (!cards.length) return;
@@ -282,7 +316,10 @@ async function deliver(contactId, {
 
   await markReadFor(contactId, readAt);
 
-  if (shouldReadNoReply(contact.reply)) return;
+  if (shouldReadNoReply(contact.reply)) {
+    await sendReadNoReplyStatus(contact, { catchUp, since, dueAt }, now);
+    return;
+  }
 
   if (catchUp) {
     await deliverCatchUp(contact, { since, dueAt }, now);

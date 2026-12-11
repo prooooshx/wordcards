@@ -6,3 +6,5 @@ Thumbs.db
 # 设计稿参考图与 Axure 源文件保留在本地，不进公开仓库
 docs/images/
 docs/字卡.rp
+__pycache__/
+*.pyc

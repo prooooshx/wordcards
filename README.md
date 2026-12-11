@@ -4,7 +4,7 @@
 
 ## 当前状态
 
-**M1、M2、M3、M4、M5 已完成**：
+**M1～M6 已完成，M6 待 iPhone 真机验收**：
 
 - 可安装的全屏深色外壳，包含首页、字卡库、设置三个页签
 - IndexedDB 数据层与 53 张系统字卡种子
@@ -17,7 +17,9 @@
 - 联系人未读角标与最后消息预览；联系人资料内可调整回复设置
 - 音效设置：开关与音量
 - 数据管理：gzip 备份导出、合并/覆盖导入、存储仪表盘、缩略图/旧图/孤立图片清理
-- 离线加载、Service Worker、PWA 安装性检查通过
+- 已读不回时发送「已读不回」状态消息
+- 主流 iPhone 尺寸启动图、全局错误提示、输入面板动效
+- 1 万条消息压测通过；离线加载、Service Worker、PWA 安装性检查通过
 
 后续里程碑见 `docs/开发文档.md`。
 
@@ -65,6 +67,9 @@ python -m http.server 8000
 ```bash
 # 重新生成 PWA 图标
 python tools/make_icons.py
+
+# 重新生成 iOS 启动图
+python tools/make_splash.py
 
 # 语法检查
 for f in $(find src -name '*.js') sw.js; do node --check "$f"; done

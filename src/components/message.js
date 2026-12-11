@@ -78,10 +78,15 @@ function renderGift(message) {
 
 function renderCenter(message, statusText) {
   const isPat = message.type === 'pat';
+  const isReadNoReply = message.type === 'notice' && message.meta?.kind === 'readNoReply';
+  const iconName = isPat ? 'hand' : isReadNoReply ? 'check' : '';
+
   return `
     <div class="msg-center-wrap">
-      <div class="msg-center">
-        ${isPat ? `<span class="msg-center-icon" aria-hidden="true">${icon('hand', { size: 14 })}</span>` : ''}
+      <div class="msg-center ${isReadNoReply ? 'is-status' : ''}">
+        ${iconName
+          ? `<span class="msg-center-icon" aria-hidden="true">${icon(iconName, { size: 14 })}</span>`
+          : ''}
         <span>${escapeHtml(message.text || (isPat ? '拍了拍你' : ''))}</span>
       </div>
       ${statusText ? `<span class="msg-center-status">${escapeHtml(statusText)}</span>` : ''}

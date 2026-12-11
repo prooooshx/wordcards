@@ -84,6 +84,18 @@ function watchNetwork() {
   window.addEventListener('online', () => showToast('网络已恢复'));
 }
 
+function watchErrors() {
+  window.addEventListener('unhandledrejection', (event) => {
+    if (event.reason?.name === 'AbortError') return;
+    console.error('未处理的异步错误', event.reason);
+    showToast('操作没有完成，请再试一次');
+  });
+
+  window.addEventListener('error', (event) => {
+    console.error('未捕获的错误', event.error || event.message);
+  });
+}
+
 function boot() {
   document.title = APP.title;
   buildTabbar();
@@ -91,6 +103,7 @@ function boot() {
   registerServiceWorker();
   showInstallHint();
   watchNetwork();
+  watchErrors();
 
   ensureSeed().catch((error) => {
     console.warn('系统字卡初始化失败', error);

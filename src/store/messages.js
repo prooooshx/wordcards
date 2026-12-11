@@ -145,23 +145,32 @@ export async function getLastMessage(contactId) {
   return messages[0] || null;
 }
 
-/** 把用户消息标记为已读，返回实际更新的消息。 */
+/**
+ * 把最近一批用户消息标记为已读，返回实际更新的消息。
+ * 从最新往回扫，遇到已读的用户消息即停止，避免长聊天每次全表扫描。
+ */
 export async function markUserMessagesRead(contactId, readAt = Date.now()) {
   const db = await openDB();
   const tx = db.transaction(STORES.MESSAGES, 'readwrite');
   const index = tx.objectStore(STORES.MESSAGES).index('by_contact_time');
-  const request = index.openCursor(contactRange(contactId));
+  const request = index.openCursor(contactRange(contactId), 'prev');
   const updated = [];
+  let scanned = 0;
 
   request.onsuccess = () => {
     const cursor = request.result;
-    if (!cursor) return;
+    if (!cursor || scanned >= 200) return;
+
+    scanned += 1;
     const message = cursor.value;
-    if (message.sender === 'user' && message.status !== 'read') {
+
+    if (message.sender === 'user') {
+      if (message.status === 'read') return;
       const next = { ...message, status: 'read', readAt };
       cursor.update(next);
       updated.push(next);
     }
+
     cursor.continue();
   };
 
