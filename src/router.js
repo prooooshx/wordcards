@@ -1,12 +1,14 @@
 import { renderHome } from './views/home.js';
 import { renderCards } from './views/cards.js';
 import { renderSettings } from './views/settings.js';
+import { renderChat } from './views/chat.js';
 
 const TABS = new Set(['home', 'cards', 'settings']);
 const VIEWS = {
   home: renderHome,
   cards: renderCards,
-  settings: renderSettings
+  settings: renderSettings,
+  chat: renderChat
 };
 
 let currentRoute = null;
@@ -25,7 +27,7 @@ function parseHash() {
       }
     });
 
-  const tab = TABS.has(segments[0]) ? segments[0] : 'home';
+  const tab = VIEWS[segments[0]] ? segments[0] : 'home';
   return { tab, segments };
 }
 
@@ -41,13 +43,22 @@ function render(route) {
   const host = document.getElementById('view');
   if (!host) return;
 
+  const previous = host.firstElementChild;
+  if (previous?.__cleanup) {
+    try {
+      previous.__cleanup();
+    } catch (error) {
+      console.warn('页面清理失败', error);
+    }
+  }
+
   host.replaceChildren(VIEWS[route.tab]({ segments: route.segments }));
   host.classList.remove('view-enter');
   void host.offsetWidth;
   host.classList.add('view-enter');
 
   window.scrollTo(0, 0);
-  onTabChange?.(route.tab);
+  onTabChange?.(TABS.has(route.tab) ? route.tab : 'home');
 }
 
 function handleHashChange() {
@@ -61,7 +72,7 @@ export function startRouter({ onTabChange: handler } = {}) {
 }
 
 export function navigate(tab, path = []) {
-  if (!TABS.has(tab)) return;
+  if (!VIEWS[tab]) return;
   const parts = Array.isArray(path) ? path : [path];
   const hash = `#/${[tab, ...parts].map((part) => encodeURIComponent(part)).join('/')}`;
   if (location.hash === hash) return;

@@ -5,16 +5,19 @@ import { avatarContent } from '../components/avatar.js';
 import { escapeHtml } from '../utils/html.js';
 import { formatDotDate, todayKey } from '../utils/date.js';
 import {
+  DEFAULT_REPLY,
   createContact,
   deleteContact,
   getActiveContactId,
   getContact,
   getContacts,
   getProfile,
+  normalizeReply,
   saveProfile,
   setActiveContactId,
   updateContact
 } from '../store/contacts.js';
+import { getLastMessage, messagePreview } from '../store/messages.js';
 import { deleteMedia, saveAvatar } from '../store/media.js';
 
 /* ------------------------------------------------------------------ */
@@ -29,9 +32,12 @@ export function renderContactList() {
   (async () => {
     try {
       const [contacts, activeId] = await Promise.all([getContacts(), getActiveContactId()]);
-      const avatars = await Promise.all(
-        contacts.map((contact) => avatarContent(contact.avatarMediaId, { alt: contact.name }))
-      );
+      const [avatars, lastMessages] = await Promise.all([
+        Promise.all(
+          contacts.map((contact) => avatarContent(contact.avatarMediaId, { alt: contact.name }))
+        ),
+        Promise.all(contacts.map((contact) => getLastMessage(contact.id)))
+      ]);
       if (!el.isConnected) return;
 
       const currentId = activeId || contacts[0]?.id || null;
@@ -59,9 +65,14 @@ export function renderContactList() {
                 <span class="contact-copy">
                   <span class="contact-name">${escapeHtml(contact.name)}</span>
                   <span class="contact-sub">
-                    ${escapeHtml(formatDotDate(contact.togetherSince))} 起${contact.relationLabel ? ` · ${escapeHtml(contact.relationLabel)}` : ''}
+                    ${lastMessages[index]
+                      ? escapeHtml(messagePreview(lastMessages[index]))
+                      : `${escapeHtml(formatDotDate(contact.togetherSince))} 起${contact.relationLabel ? ` · ${escapeHtml(contact.relationLabel)}` : ''}`}
                   </span>
                 </span>
+                ${contact.unread
+                  ? `<span class="unread-badge">${contact.unread > 99 ? '99+' : contact.unread}</span>`
+                  : ''}
                 ${contact.id === currentId ? '<span class="active-pill">当前</span>' : ''}
                 <span class="row-chev" aria-hidden="true">${icon('chevronRight', { size: 17 })}</span>
               </button>
@@ -145,6 +156,7 @@ export function renderContactForm({ id } = {}) {
       const avatar = contact
         ? await avatarContent(contact.avatarMediaId, { alt: contact.name })
         : await avatarContent(null);
+      const reply = normalizeReply(contact?.reply || DEFAULT_REPLY);
 
       if (!el.isConnected) return;
 
@@ -195,6 +207,53 @@ export function renderContactForm({ id } = {}) {
           </label>
         </div>
 
+        <div class="form-card reply-card">
+          <div class="form-card-head">
+            <div class="form-card-copy">
+              <span class="form-card-title">回复设置</span>
+              <p class="form-card-desc">TA 只从「聊天」字卡里挑话回复，不接入 AI。</p>
+            </div>
+            <button class="switch ${reply.enabled ? 'is-on' : ''}" type="button" role="switch"
+              aria-checked="${reply.enabled}" data-reply-toggle aria-label="启用自动回复"></button>
+          </div>
+
+          <div class="reply-fields ${reply.enabled ? '' : 'is-disabled'}" data-reply-fields>
+            <div class="reply-row">
+              <span class="field-label">回复延迟</span>
+              <div class="reply-inputs">
+                <input class="field-input reply-number" type="number" inputmode="numeric"
+                  min="0" max="1440" step="1" data-field="delayMin" value="${reply.delayMin}">
+                <span class="reply-tilde">～</span>
+                <input class="field-input reply-number" type="number" inputmode="numeric"
+                  min="0" max="1440" step="1" data-field="delayMax" value="${reply.delayMax}">
+                <span class="field-hint">分钟</span>
+              </div>
+            </div>
+
+            <div class="reply-row">
+              <span class="field-label">每次回复</span>
+              <div class="reply-inputs">
+                <input class="field-input reply-number" type="number" inputmode="numeric"
+                  min="1" max="9" step="1" data-field="burstMin" value="${reply.burstMin}">
+                <span class="reply-tilde">～</span>
+                <input class="field-input reply-number" type="number" inputmode="numeric"
+                  min="1" max="9" step="1" data-field="burstMax" value="${reply.burstMax}">
+                <span class="field-hint">条</span>
+              </div>
+            </div>
+
+            <div class="reply-row">
+              <span class="field-label">已读不回</span>
+              <div class="reply-inputs">
+                <input class="field-input reply-number" type="number" inputmode="numeric"
+                  min="0" max="100" step="1" data-field="readNoReplyChance"
+                  value="${Math.round(reply.readNoReplyChance * 100)}">
+                <span class="field-hint">%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <p class="form-error" data-error hidden></p>
         <button class="primary-btn" type="button" data-save>${isNew ? '创建联系人' : '保存修改'}</button>
         ${isNew ? '' : '<button class="danger-btn" type="button" data-delete>删除联系人</button>'}
@@ -202,11 +261,51 @@ export function renderContactForm({ id } = {}) {
 
       const picker = setupAvatarPicker(el);
       const errorEl = el.querySelector('[data-error]');
+      const replyToggle = el.querySelector('[data-reply-toggle]');
+      const replyFields = el.querySelector('[data-reply-fields]');
 
       const showError = (message) => {
         errorEl.hidden = false;
         errorEl.textContent = message;
         errorEl.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      };
+
+      replyToggle.addEventListener('click', () => {
+        const enabled = replyToggle.classList.toggle('is-on');
+        replyToggle.setAttribute('aria-checked', String(enabled));
+        replyFields.classList.toggle('is-disabled', !enabled);
+      });
+
+      const readReply = () => {
+        const read = (name) => Number(el.querySelector(`[data-field="${name}"]`).value);
+        const delayMin = read('delayMin');
+        const delayMax = read('delayMax');
+        const burstMin = read('burstMin');
+        const burstMax = read('burstMax');
+        const chance = read('readNoReplyChance');
+
+        if (![delayMin, delayMax, burstMin, burstMax, chance].every(Number.isFinite)) {
+          throw new Error('回复设置需要填写数字');
+        }
+        if (delayMin < 0 || delayMin > 1440 || delayMax < 0 || delayMax > 1440) {
+          throw new Error('回复延迟需要在 0～1440 分钟之间');
+        }
+        if (delayMax < delayMin) throw new Error('最长延迟不能小于最短延迟');
+        if (burstMin < 1 || burstMin > 9 || burstMax < 1 || burstMax > 9) {
+          throw new Error('每次回复条数需要在 1～9 条之间');
+        }
+        if (burstMax < burstMin) throw new Error('最多条数不能小于最少条数');
+        if (chance < 0 || chance > 100) throw new Error('已读不回概率需要在 0～100% 之间');
+
+        return {
+          enabled: replyToggle.classList.contains('is-on'),
+          delayMin: Math.round(delayMin),
+          delayMax: Math.round(delayMax),
+          burstMin: Math.round(burstMin),
+          burstMax: Math.round(burstMax),
+          readNoReplyChance: chance / 100,
+          cardModules: ['chat']
+        };
       };
 
       el.querySelector('[data-back]').addEventListener('click', () => {
@@ -232,6 +331,14 @@ export function renderContactForm({ id } = {}) {
           return;
         }
 
+        let replyConfig;
+        try {
+          replyConfig = readReply();
+        } catch (error) {
+          showError(error.message);
+          return;
+        }
+
         errorEl.hidden = true;
         button.disabled = true;
         let newAvatarId = null;
@@ -249,7 +356,8 @@ export function renderContactForm({ id } = {}) {
               avatarMediaId,
               relationLabel,
               togetherSince,
-              description
+              description,
+              reply: replyConfig
             });
             saved = true;
             await setActiveContactId(created.id);
@@ -262,7 +370,8 @@ export function renderContactForm({ id } = {}) {
               avatarMediaId,
               relationLabel,
               togetherSince,
-              description
+              description,
+              reply: replyConfig
             });
             saved = true;
             if (contact.avatarMediaId && contact.avatarMediaId !== avatarMediaId) {
@@ -287,7 +396,7 @@ export function renderContactForm({ id } = {}) {
           title: '删除这个联系人？',
           body: `
             <p class="confirm-text">${escapeHtml(contact.name)}</p>
-            <p class="sheet-note">联系人资料和头像会一起删除。之后的聊天记录也需要在后续版本一起清理。</p>
+            <p class="sheet-note">联系人资料、头像和 TA 的聊天记录会一起删除，无法恢复。</p>
           `,
           actionLabel: '删除',
           cancelLabel: '取消',

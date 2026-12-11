@@ -76,6 +76,8 @@ events.set('Runtime.consoleAPICalled', [
 
 await send('Page.enable');
 await send('Runtime.enable');
+await send('Network.enable');
+await send('Network.setCacheDisabled', { cacheDisabled: true });
 
 // Dev screenshot: start from a clean service worker/cache state.
 try {

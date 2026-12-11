@@ -32,6 +32,51 @@ export function todayKey(now = new Date()) {
   return `${y}-${m}-${d}`;
 }
 
+/** 时间戳/日期 → 本地日期键。 */
+export function dayKey(value = new Date()) {
+  const date = value instanceof Date ? value : new Date(value);
+  return todayKey(date);
+}
+
+/** HH:mm */
+export function formatClock(timestamp) {
+  const date = new Date(timestamp);
+  return `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
+}
+
+/** 聊天日期分隔：今天 / 昨天 / 8月17日 / 2025年12月1日。 */
+export function formatChatDate(timestamp, now = new Date()) {
+  const date = new Date(timestamp);
+  const key = dayKey(date);
+
+  if (key === todayKey(now)) return '今天';
+
+  const yesterday = new Date(now);
+  yesterday.setDate(yesterday.getDate() - 1);
+  if (key === todayKey(yesterday)) return '昨天';
+
+  const sameYear = date.getFullYear() === now.getFullYear();
+  const monthDay = `${date.getMonth() + 1}月${date.getDate()}日`;
+  return sameYear ? monthDay : `${date.getFullYear()}年${monthDay}`;
+}
+
+/** 联系人列表的最后消息时间。 */
+export function formatRelativeTime(timestamp, now = new Date()) {
+  const date = new Date(timestamp);
+  const key = dayKey(date);
+
+  if (key === todayKey(now)) return formatClock(timestamp);
+
+  const yesterday = new Date(now);
+  yesterday.setDate(yesterday.getDate() - 1);
+  if (key === todayKey(yesterday)) return '昨天';
+
+  const monthDay = `${date.getMonth() + 1}月${date.getDate()}日`;
+  return date.getFullYear() === now.getFullYear()
+    ? monthDay
+    : `${date.getFullYear()}/${date.getMonth() + 1}/${date.getDate()}`;
+}
+
 /** 稳定字符串哈希，同一天得到同一个值。 */
 export function hashString(input) {
   let hash = 2166136261;

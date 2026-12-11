@@ -69,6 +69,14 @@ const ICONS = {
     '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
   gift:
     '<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v9h14v-9M12 8v13"/><path d="M12 8H7.5a2.5 2.5 0 1 1 0-5C11 3 12 8 12 8z"/><path d="M12 8h4.5a2.5 2.5 0 1 0 0-5C13 3 12 8 12 8z"/>',
+  hand:
+    '<path d="M8 12V5.5a1.5 1.5 0 0 1 3 0V11"/><path d="M11 10.5V4a1.5 1.5 0 0 1 3 0v6.5"/><path d="M14 10.5V5.5a1.5 1.5 0 0 1 3 0V13"/><path d="M17 9.5a1.5 1.5 0 0 1 3 0V15a7 7 0 0 1-7 7h-1a7 7 0 0 1-6-3.4L3.5 14a1.6 1.6 0 0 1 2.6-1.8L8 14"/>',
+  redpacket:
+    '<rect x="3" y="5" width="18" height="15" rx="3"/><circle cx="12" cy="14" r="3.2"/><path d="m9.5 5 2.5 3 2.5-3"/>',
+  sticker:
+    '<path d="M4 4h10l6 6v10H4z"/><path d="M14 4v6h6"/><path d="M9 14h.01M15 14h.01"/><path d="M9.5 16.5c1.5 1.3 3.5 1.3 5 0"/>',
+  arrowDown:
+    '<path d="M12 4v15"/><path d="m6 13 6 6 6-6"/>',
   circle:
     '<circle cx="12" cy="12" r="9"/>'
 };

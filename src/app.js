@@ -3,6 +3,7 @@ import { icon } from './components/icons.js';
 import { showToast } from './components/toast.js';
 import { startRouter, navigate } from './router.js';
 import { ensureSeed } from './store/seed.js';
+import { startReplyEngine } from './services/reply-engine.js';
 
 const TABS = [
   { id: 'home', label: '首页', icon: 'phone' },
@@ -93,6 +94,10 @@ function boot() {
 
   ensureSeed().catch((error) => {
     console.warn('系统字卡初始化失败', error);
+  });
+
+  startReplyEngine().catch((error) => {
+    console.warn('回复引擎启动失败', error);
   });
 }
 

@@ -7,6 +7,7 @@ import {
   updateOne
 } from './db.js';
 import { getMeta, setMeta } from './repos.js';
+import { deleteMessagesForContact } from './messages.js';
 import { todayKey } from '../utils/date.js';
 
 const DEFAULT_REPLY = {
@@ -18,6 +19,46 @@ const DEFAULT_REPLY = {
   readNoReplyChance: 0.1,
   cardModules: ['chat']
 };
+
+function clampInteger(value, fallback, min, max) {
+  const number = Number(value);
+  if (!Number.isFinite(number)) return fallback;
+  return Math.min(max, Math.max(min, Math.round(number)));
+}
+
+function clampChance(value, fallback) {
+  const number = Number(value);
+  if (!Number.isFinite(number)) return fallback;
+  return Math.min(1, Math.max(0, number));
+}
+
+/** 把表单/旧数据里的回复设置收敛到安全范围。 */
+export function normalizeReply(input = {}, base = DEFAULT_REPLY) {
+  const source = input && typeof input === 'object' ? input : {};
+
+  const delayMin = clampInteger(source.delayMin, base.delayMin, 0, 1440);
+  const delayMax = Math.max(
+    delayMin,
+    clampInteger(source.delayMax, Math.max(base.delayMax, delayMin), 0, 1440)
+  );
+  const burstMin = clampInteger(source.burstMin, base.burstMin, 1, 9);
+  const burstMax = Math.max(
+    burstMin,
+    clampInteger(source.burstMax, Math.max(base.burstMax, burstMin), 1, 9)
+  );
+
+  return {
+    enabled: 'enabled' in source ? Boolean(source.enabled) : base.enabled,
+    delayMin,
+    delayMax,
+    burstMin,
+    burstMax,
+    readNoReplyChance: clampChance(source.readNoReplyChance, base.readNoReplyChance),
+    cardModules: Array.isArray(source.cardModules) && source.cardModules.length
+      ? source.cardModules.filter((item) => typeof item === 'string')
+      : [...base.cardModules]
+  };
+}
 
 function newId() {
   if (globalThis.crypto?.randomUUID) return `contact_${crypto.randomUUID()}`;
@@ -56,7 +97,8 @@ export async function createContact({
   avatarMediaId = null,
   relationLabel = '',
   togetherSince,
-  description = ''
+  description = '',
+  reply
 }) {
   const value = String(name || '').trim();
   if (!value) throw new Error('请填写联系人名称');
@@ -73,11 +115,12 @@ export async function createContact({
     relationLabel: String(relationLabel || '').trim().slice(0, 30),
     togetherSince: date,
     description: String(description || '').trim().slice(0, 500),
-    reply: { ...DEFAULT_REPLY, cardModules: [...DEFAULT_REPLY.cardModules] },
+    reply: normalizeReply(reply),
     createdAt: now,
     updatedAt: now,
     lastMessageAt: now,
-    unread: 0
+    unread: 0,
+    nextReplyAt: null
   };
 
   await writeOne(STORES.CONTACTS, contact);
@@ -116,6 +159,10 @@ export async function updateContact(id, patch) {
       next.description = String(patch.description || '').trim().slice(0, 500);
     }
 
+    if ('reply' in patch) {
+      next.reply = normalizeReply(patch.reply, contact.reply || DEFAULT_REPLY);
+    }
+
     return next;
   });
 }
@@ -124,6 +171,7 @@ export async function deleteContact(id) {
   const contact = await readOne(STORES.CONTACTS, id);
   if (!contact) return null;
 
+  await deleteMessagesForContact(id);
   await removeOne(STORES.CONTACTS, id);
 
   const activeId = await getActiveContactId();
@@ -133,6 +181,35 @@ export async function deleteContact(id) {
   }
 
   return contact;
+}
+
+/** 记录待回复时间；回复引擎重启后会据此补收。 */
+export async function setContactSchedule(id, nextReplyAt) {
+  return updateOne(STORES.CONTACTS, id, (contact) => ({
+    ...contact,
+    nextReplyAt: nextReplyAt || null
+  }));
+}
+
+/** 更新最后消息时间与未读数。 */
+export async function applyContactActivity(
+  id,
+  { lastMessageAt = 0, unreadDelta = 0, markRead = false } = {}
+) {
+  return updateOne(STORES.CONTACTS, id, (contact) => ({
+    ...contact,
+    lastMessageAt: Math.max(contact.lastMessageAt || 0, Number(lastMessageAt) || 0),
+    unread: markRead
+      ? 0
+      : Math.max(0, (contact.unread || 0) + Number(unreadDelta || 0))
+  }));
+}
+
+export async function markContactRead(id) {
+  return updateOne(STORES.CONTACTS, id, (contact) => {
+    if (!contact.unread && contact.lastReadAt) return { ...contact, unread: 0 };
+    return { ...contact, unread: 0, lastReadAt: Date.now() };
+  });
 }
 
 export async function getProfile() {

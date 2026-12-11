@@ -1,7 +1,7 @@
 /* 字卡 · 梦角 — Service Worker
  * 只缓存同源静态资源；用户数据在 IndexedDB，不经过这里。
  */
-const VERSION = 'm3-1';
+const VERSION = 'm4-1';
 const CACHE_PREFIX = 'wordcards-';
 const CACHE = `${CACHE_PREFIX}${VERSION}`;
 const SCOPE = self.registration.scope;
@@ -18,20 +18,28 @@ const ASSETS = [
   './src/components/avatar.js',
   './src/components/toast.js',
   './src/components/sheet.js',
+  './src/components/message.js',
   './src/data/card-modules.js',
   './src/data/default-cards.js',
+  './src/data/emoji.js',
+  './src/data/stickers.js',
   './src/utils/date.js',
   './src/utils/html.js',
   './src/store/db.js',
   './src/store/contacts.js',
   './src/store/checkins.js',
   './src/store/media.js',
+  './src/store/messages.js',
   './src/store/repos.js',
   './src/store/seed.js',
+  './src/services/reply-engine.js',
+  './src/services/reply-logic.js',
+  './src/services/sound.js',
   './src/views/home.js',
   './src/views/cards.js',
   './src/views/settings.js',
   './src/views/contacts.js',
+  './src/views/chat.js',
   './src/styles/tokens.css',
   './src/styles/base.css',
   './src/styles/components.css',

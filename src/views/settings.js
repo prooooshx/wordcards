@@ -81,7 +81,7 @@ function renderSettingsMain() {
     <p class="settings-foot">数据只保存在这台设备 · 记得定期导出备份</p>
   `;
 
-  el.addEventListener('click', (event) => {
+  el.addEventListener('click', async (event) => {
     const target = event.target.closest('[data-action]');
     if (!target) return;
 
@@ -92,6 +92,17 @@ function renderSettingsMain() {
       case 'profile':
         location.hash = '#/settings/profile';
         break;
+      case 'reply': {
+        const contact = await getActiveContact();
+        if (!contact) {
+          showToast('先创建一个联系人');
+          location.hash = '#/settings/contacts';
+          break;
+        }
+        location.hash = `#/settings/contact/${encodeURIComponent(contact.id)}`;
+        showToast('在联系人资料里调整回复');
+        break;
+      }
       case 'install':
         showSheet({ title: '添加到主屏幕', body: INSTALL_BODY });
         break;
@@ -103,7 +114,7 @@ function renderSettingsMain() {
           title: '关于',
           body: `
             <p>${escapeHtml(APP.title)} v${escapeHtml(APP.version)}</p>
-            <p>当前已接入联系人、首页真实数据和字卡库。聊天、信箱、朋友圈与备份会在后续版本继续加入。</p>
+            <p>当前已接入联系人、首页、字卡库和聊天回复。信箱、朋友圈、备份与音效设置会在后续版本继续加入。</p>
           `
         });
         break;

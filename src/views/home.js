@@ -37,7 +37,17 @@ export function renderHome() {
     if (!target) return;
 
     if (target.dataset.feature) {
-      showToast(target.dataset.feature === 'chat' ? '聊天模块正在开发中' : '即将上线');
+      if (target.dataset.feature === 'chat') {
+        if (!state?.contact) {
+          showToast('先创建一个联系人');
+          location.hash = '#/settings/contact/new';
+          return;
+        }
+        location.hash = `#/chat/${encodeURIComponent(state.contact.id)}`;
+        return;
+      }
+
+      showToast('即将上线');
       return;
     }
 
