@@ -130,7 +130,7 @@ function renderSettingsMain() {
           title: '关于',
           body: `
             <p>${escapeHtml(APP.title)} v${escapeHtml(APP.version)}</p>
-            <p>当前已接入联系人、首页、字卡库、聊天回复、数据备份与清理。信箱、朋友圈等模块会在后续版本继续加入。</p>
+            <p>当前已接入联系人、首页、字卡库、聊天回复、信箱、数据备份与清理。朋友圈、群聊等模块会在后续版本继续加入。</p>
           `
         });
         break;

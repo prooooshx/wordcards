@@ -1,7 +1,7 @@
 /* 字卡 · 梦角 — Service Worker
  * 只缓存同源静态资源；用户数据在 IndexedDB，不经过这里。
  */
-const VERSION = 'm7-1';
+const VERSION = 'm7-2';
 const CACHE_PREFIX = 'wordcards-';
 const CACHE = `${CACHE_PREFIX}${VERSION}`;
 const SCOPE = self.registration.scope;
